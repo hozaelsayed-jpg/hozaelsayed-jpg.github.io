@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>أنوار الفرقان | المصحف الشريف والأذكار ومواقيت الصلاة</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="أنوار الفرقان: موقع إسلامي شامل يضم المصحف الشريف بالرسم العثماني، مصحف التجويد الملون، التفسير، الاستماع والتحميل MP3، أذكار الصباح والمساء، مواقيت الصلاة الدقيقة، وحفظ واختبار القرآن.">
+    <meta name="keywords" content="أنوار الفرقان, القرآن الكريم, الرسم العثماني, مصحف التجويد, التفسير الميسر, أذكار, مواقيت الصلاة, سبحة إلكترونية, محاسبة النفس, حفظ القرآن, إذاعة القرآن">
+    <meta name="author" content="أنوار الفرقان">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://hozaelsayed-jpg.github.io/">
+    <meta property="og:title" content="أنوار الفرقان | رفيقك الروحاني اليومي">
+    <meta property="og:description" content="تصفح القرآن الكريم بالرسم العثماني والتجويد الملون، استمع للتلاوات، صمّم بطاقات قرآنية بشعار أنوار الفرقان، وتتبع عبادتك اليومية.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hozaelsayed-jpg.github.io/">
+    <meta property="og:site_name" content="أنوار الفرقان">
+    <meta property="og:image" content="https://hozaelsayed-jpg.github.io/assets/images/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="أنوار الفرقان | المصحف الشريف والأذكار واستوديو التصميم">
+    <meta name="twitter:description" content="المصحف العثماني، التفسير، حصن المسلم، استوديو أنوار الفرقان لتصميم البطاقات الإسلامية، ومعرض كن سبباً في الخير.">
+    <meta name="twitter:image" content="https://hozaelsayed-jpg.github.io/assets/images/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "أنوار الفرقان",
+      "url": "https://hozaelsayed-jpg.github.io/",
+      "applicationCategory": "LifestyleApplication",
+      "inLanguage": "ar",
+      "description": "موقع إسلامي شامل يضم المصحف الشريف، التفسير، الأذكار، مواقيت الصلاة، التقويم الهجري، واستوديو أنوار الفرقان لتصميم البطاقات الإسلامية.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+
+    <!-- PWA -->
+    <meta id="metaThemeColor" name="theme-color" content="#0d0c0a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="أنوار الفرقان">
+    <link rel="icon" href="assets/images/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/images/logo.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Fonts & CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="assets/css/style.css?v=36">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+        <div class="topbar-content">
+            <a href="#home" class="logo-wrap">
+                <img src="assets/images/logo.png" alt="أنوار الفرقان" class="logo-img">
+                <span class="brand-name gold-text">أنوار الفرقان</span>
+            </a>
+
+            <nav class="desktop-nav" id="deskNav"></nav>
+
+            <div class="topbar-actions">
+                <button type="button" class="btn-ghost more-btn" id="profileHeaderBtn" onclick="openProfileModal()" title="حسابي وتطوري الشخصي" aria-label="حسابي وتطوري الشخصي">
+                    <span id="headerProfileAvatar">👤</span> <span id="headerProfileName">حسابي</span>
+                </button>
+                <button type="button" class="btn-ghost icon-btn" onclick="openSearch()" title="الباحث القرآني" aria-label="الباحث القرآني">🔍</button>
+
+                <!-- Color Palette Picker -->
+                <div class="dropdown" id="paletteDropdown">
+                    <button type="button" class="btn-ghost icon-btn" onclick="toggleDropdown('paletteDropdown', event)" title="ألوان الموقع" aria-label="ألوان الموقع">🎨</button>
+                    <div class="dropdown-content palette-menu">
+                        <div class="dropdown-title">ألوان الموقع</div>
+                        <button type="button" class="dropdown-item" onclick="setPalette('gold')"><span class="pal-dot" style="background:#d4a24c"></span> ليل ذهبي</button>
+                        <button type="button" class="dropdown-item" onclick="setPalette('emerald')"><span class="pal-dot" style="background:#10b981"></span> نور زمردي</button>
+                        <button type="button" class="dropdown-item" onclick="setPalette('amber')"><span class="pal-dot" style="background:#f59e0b"></span> عنبري دافئ</button>
+                        <button type="button" class="dropdown-item" onclick="setPalette('sham')"><span class="pal-dot" style="background:#38bdf8"></span> شامي سماوي</button>
+                    </div>
+                </div>
+
+                <!-- Tafsir Dropdown (Desktop Topbar) -->
+                <div class="dropdown topbar-desktop-drop" id="tafsirTopDropdown">
+                    <button type="button" class="btn-ghost more-btn" onclick="toggleDropdown('tafsirTopDropdown', event)">
+                        📚 التفاسير ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="#tafsir-compare" onclick="closeDropdowns()" class="dropdown-item"><span>⚖️</span> مقارنة التفاسير (10 مصادر)</a>
+                        <div class="dropdown-title">كتب التفسير PDF</div>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('jalalayn')" class="dropdown-item"><span>📘</span> تفسير الجلالين (PDF)</a>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('ibn-kathir')" class="dropdown-item"><span>📙</span> تفسير ابن كثير (PDF)</a>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('tabari')" class="dropdown-item"><span>📒</span> تفسير الطبري (12 مجلد PDF)</a>
+                        <div class="dropdown-title">التفسير بالآية وإعراب القرآن</div>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.muyassar')"><span>📖</span> التفسير الميسر</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafsir-al-mukhtasar')"><span>✨</span> المختصر في التفسير</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-saddi')"><span>🌿</span> تفسير السعدي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.qurtubi')"><span>📚</span> تفسير القرطبي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.baghawi')"><span>📜</span> تفسير البغوي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-tahrir-al-tanwir')"><span>🔎</span> التحرير والتنوير</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:al-i-rab-al-muyassar')"><span>⚖️</span> إعراب القرآن الكريم</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openMediaTab('audio-tafsir')"><span>🎧</span> التفسير الصوتي (الطبري)</button>
+                        <a href="#quran" onclick="closeDropdowns()" class="dropdown-item"><span>🗂️</span> تفسير سور القرآن</a>
+                    </div>
+                </div>
+
+                <!-- Prophetic Hadiths Dropdown (Desktop Topbar) -->
+                <div class="dropdown topbar-desktop-drop" id="hadithTopDropdown">
+                    <button type="button" class="btn-ghost more-btn" onclick="toggleDropdown('hadithTopDropdown', event)">
+                        📜 أحاديث نبوية ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openHadithTab('selected')"><span>📜</span> الأحاديث النبوية</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openHadithTab('sahih')"><span>✅</span> الأحاديث الصحيحة</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openHadithTab('search')"><span>🔍</span> الباحث الحديثي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openHadithTab('books')"><span>📚</span> كتب الحديث النبوي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openHadithTab('six')"><span>📖</span> الكتب الستة</button>
+                        <a href="#azkar" onclick="closeDropdowns()" class="dropdown-item"><span>🤲</span> الأذكار والأدعية</a>
+                    </div>
+                </div>
+
+                <!-- More Menu Dropdown -->
+                <div class="dropdown" id="moreDropdown">
+                    <button type="button" class="btn-ghost more-btn" onclick="toggleDropdown('moreDropdown', event)">
+                        المزيد ▾
+                    </button>
+                    <div class="dropdown-content">
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openProfileModal()"><span>👤</span> حسابي والمزامنة السحابية</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openCloudSetupModal()"><span>☁️</span> وضع الأوفلاين والـ CDN والسحابة</button>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('saudi')" class="dropdown-item"><span>📖</span> المصحف (السعودي والشمرلي)</a>
+                        <button type="button" class="dropdown-item" onclick="toggleSubBranch('tafsirDropdownBranch', 'tafsirMenuArrow', event)"><span>📚</span> <span style="flex:1;">التفاسير</span> <small id="tafsirMenuArrow">▾</small></button>
+                        <div id="tafsirDropdownBranch" class="dropdown-branch" style="display:none;">
+                            <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('jalalayn')" class="dropdown-item dropdown-subitem"><span>📘</span> تفسير الجلالين (PDF)</a>
+                            <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('ibn-kathir')" class="dropdown-item dropdown-subitem"><span>📙</span> تفسير ابن كثير (PDF)</a>
+                            <a href="javascript:void(0)" onclick="closeDropdowns(); openPdfBook('tabari')" class="dropdown-item dropdown-subitem"><span>📒</span> تفسير الطبري (PDF)</a>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('ar.muyassar')"><span>📖</span> التفسير الميسر</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafsir-al-mukhtasar')"><span>✨</span> المختصر في التفسير</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-saddi')"><span>🌿</span> تفسير السعدي</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('ar.qurtubi')"><span>📚</span> تفسير القرطبي</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:al-i-rab-al-muyassar')"><span>⚖️</span> إعراب القرآن الكريم</button>
+                        </div>
+                        <button type="button" class="dropdown-item" onclick="toggleSubBranch('hadithDropdownBranch', 'hadithMenuArrow', event)"><span>📜</span> <span style="flex:1;">أحاديث نبوية</span> <small id="hadithMenuArrow">▾</small></button>
+                        <div id="hadithDropdownBranch" class="dropdown-branch" style="display:none;">
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openHadithTab('selected')"><span>📜</span> الأحاديث النبوية</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openHadithTab('sahih')"><span>✅</span> الأحاديث الصحيحة</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openHadithTab('search')"><span>🔍</span> الباحث الحديثي</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openHadithTab('books')"><span>📚</span> كتب الحديث النبوي</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openHadithTab('six')"><span>📖</span> الكتب الستة</button>
+                            <a href="#azkar" onclick="closeDropdowns()" class="dropdown-item dropdown-subitem"><span>🤲</span> الأذكار والأدعية</a>
+                        </div>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openSearch()" class="dropdown-item"><span>🔍</span> الباحث القرآني</a>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openTajweedMode()" class="dropdown-item"><span>🎨</span> مصحف التجويد الملون</a>
+                        <a href="#hifz" onclick="closeDropdowns()" class="dropdown-item"><span>🧠</span> حفظ القرآن الكريم</a>
+                        <a href="#quiz" onclick="closeDropdowns()" class="dropdown-item"><span>📝</span> اختبار القرآن الكريم</a>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openAyahOfDay()" class="dropdown-item"><span>✨</span> آية اليوم</a>
+                        <a href="#duas" onclick="closeDropdowns()" class="dropdown-item"><span>🤲</span> مكتبة الأدعية المصنفة</a>
+                        <a href="#seerah" onclick="closeDropdowns()" class="dropdown-item"><span>🕌</span> السيرة النبوية</a>
+                        <a href="javascript:void(0)" onclick="closeDropdowns(); openQiblaModal()" class="dropdown-item"><span>🧭</span> بوصلة القبلة والأذان</a>
+                        <a href="#dictionary" onclick="closeDropdowns()" class="dropdown-item"><span>📚</span> معجم الكلمات والتجويد</a>
+                        <a href="#radio" onclick="closeDropdowns()" class="dropdown-item"><span>📻</span> الإذاعة و246 قارئ MP3</a>
+                        <a href="#share-good" onclick="closeDropdowns()" class="dropdown-item"><span>💚</span> كن سبباً في الخير (انشر الخير)</a>
+                        <a href="#studio" onclick="closeDropdowns()" class="dropdown-item"><span>🎨</span> استوديو أنوار الفرقان (تصميم)</a>
+                        <a href="#tafsir-compare" onclick="closeDropdowns()" class="dropdown-item"><span>⚖️</span> مقارنة التفاسير (الاتفاق والفروق)</a>
+                        <a href="#calendar" onclick="closeDropdowns()" class="dropdown-item"><span>📅</span> التقويم الهجري والمواسم</a>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openMediaTab('live')"><span>📺</span> البث المباشر والمرئيات</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openMediaTab('tadabor')"><span>✨</span> وقفات تدبرية</button>
+                        <a href="#names" onclick="closeDropdowns()" class="dropdown-item"><span>✨</span> أسماء الله الحسنى</a>
+                        <button type="button" class="dropdown-item" id="installPwaMenuBtn" onclick="closeDropdowns(); triggerPwaInstall()"><span>📲</span> تثبيت التطبيق (فون ولاب)</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-ghost icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" id="main-content">
+
+        <!-- Splash Screen / Loader -->
+        <div id="loader">
+            <img src="assets/images/logo.png" alt="أنوار الفرقان" class="animate-glow" style="width: 112px; height: 112px; border-radius: 24px; object-fit: cover; border: 1px solid var(--gold-dim);">
+            <div class="loader-title gold-text">أنوار الفرقان</div>
+            <div class="progress-container" style="width: 200px;"><div class="progress-bar" id="loadBar" style="width: 0%;"></div></div>
+        </div>
+
+        <!-- HOME PAGE -->
+        <section id="page-home" class="page active">
+            <div class="hero-section fade-in">
+                <h1 class="gold-text" style="font-size: 2.3rem; margin-bottom: 5px;">أهلاً بك في أنوار الفرقان</h1>
+                <p class="dim">"فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ"</p>
+                <div class="date-badge" id="hijriDate" style="cursor:pointer;" onclick="window.location.hash='#calendar'" title="افتح التقويم الهجري والمناسبات">—</div>
+                <p class="dim" style="font-size: 0.8rem; margin-top: 8px;" id="gregDate">—</p>
+            </div>
+
+            <!-- Prayer Countdown Panel -->
+            <div class="panel prayer-countdown">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                    <button type="button" class="chip-btn" onclick="openLocationModal()" id="locationBtn">📍 جاري تحديد الموقع...</button>
+                    <button type="button" class="chip-btn" onclick="openQiblaModal()" id="qiblaLabel" title="افتح بوصلة القبلة التفاعلية">🧭 القبلة: —</button>
+                </div>
+                <p class="dim" style="margin-top:8px;">الصلاة القادمة: <span id="nextPrayerName" class="gold-text" style="font-weight: 800;">...</span></p>
+                <div class="countdown-val" id="countdown">00:00:00</div>
+                <p class="dim" id="prayerSourceLabel" style="font-size:0.75rem; margin:0;">مواقيت الصلاة الدقيقة</p>
+
+                <div class="prayer-grid" id="prayerGrid">
+                    <!-- Dynamic Prayer Times -->
+                </div>
+
+                <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px;">
+                    <button type="button" class="chip-btn" id="adhanAlertBtn" onclick="toggleAdhanAlert()">🔕 تنبيه الأذان: إيقاف</button>
+                    <select id="adhanVoiceSelect" class="chip-btn" onchange="changeAdhanVoice(this.value)" style="background:var(--panel-color);"></select>
+                    <button type="button" class="chip-btn" id="adhanPreviewBtn" onclick="previewAdhan()">🔊 تجربة الأذان</button>
+                </div>
+            </div>
+
+            <!-- Active User Profile & Progress Banner -->
+            <div id="homeProfileCard"></div>
+
+            <!-- Smart Seasonal & Fasting Alerts Banner -->
+            <div id="homeSeasonBanner"></div>
+
+            <!-- Smart Daily Morning/Evening Azkar Quick Card -->
+            <div id="homeAzkarReminder"></div>
+
+            <!-- Daily Stats -->
+            <div class="stats-grid">
+                <div class="panel stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-val" id="statStreak">0</div>
+                    <div class="stat-lbl">أيام متتالية</div>
+                </div>
+                <div class="panel stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-val" id="statToday">0%</div>
+                    <div class="stat-lbl">إنجاز اليوم</div>
+                </div>
+                <div class="panel stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-val" id="statKhatma">0%</div>
+                    <div class="stat-lbl">تقدم الختمة</div>
+                </div>
+                <div class="panel stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-val" id="statMonth">0%</div>
+                    <div class="stat-lbl">إنجاز الشهر</div>
+                </div>
+            </div>
+
+            <!-- Quick Resume & Tools -->
+            <div id="homeLastRead"></div>
+
+            <!-- Be a Cause for Good CTA Banner -->
+            <div class="panel share-good-cta-banner">
+                <div style="flex:1; min-width:220px;">
+                    <h2 class="gold-text" style="margin:0 0 4px; font-size:1.18rem;">💚 كن سبباً في الخير</h2>
+                    <p class="dim" style="margin:0; font-size:0.86rem;">الدالّ على الخير كفاعله — شارك صوراً قرآنية وأحاديث وأذكاراً جاهزة بشعار أنوار الفرقان، أو صمّم بطاقتك بنفسك.</p>
+                </div>
+                <div class="share-good-cta-actions">
+                    <a href="#share-good" class="btn-gold" style="padding:10px 18px; font-size:0.9rem;">📤 انشر الخير</a>
+                    <a href="#studio" class="btn-ghost" style="padding:10px 16px; font-size:0.88rem;">🎨 استوديو التصميم</a>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-head">
+                    <h2 class="gold-text">✨ الخدمات القرآنية والإسلامية</h2>
+                    <span class="dim">مستلهمة من المصاحف الشاملة</span>
+                </div>
+                <div class="quick-tools-grid">
+                    <button type="button" class="tool-tile" onclick="openPdfBook('saudi')"><span>📖</span><b>المصحف</b></button>
+                    <button type="button" class="tool-tile" onclick="openPdfSection('tafsir')"><span>📚</span><b>التفسير</b></button>
+                    <button type="button" class="tool-tile" onclick="openSearch()"><span>🔍</span><b>الباحث القرآني</b></button>
+                    <button type="button" class="tool-tile" onclick="openTajweedMode()"><span>🎨</span><b>التجويد الملون</b></button>
+                    <a href="#duas" class="tool-tile"><span>🤲</span><b>مكتبة الأدعية</b></a>
+                    <a href="#seerah" class="tool-tile"><span>🕌</span><b>السيرة النبوية</b></a>
+                    <button type="button" class="tool-tile" onclick="openQiblaModal()"><span>🧭</span><b>بوصلة القبلة</b></button>
+                    <a href="#hifz" class="tool-tile"><span>🧠</span><b>حفظ القرآن</b></a>
+                    <a href="#quiz" class="tool-tile"><span>📝</span><b>اختبار القرآن</b></a>
+                    <a href="#radio" class="tool-tile"><span>📻</span><b>الإذاعة و MP3</b></a>
+                    <a href="#calendar" class="tool-tile"><span>📅</span><b>التقويم الهجري</b></a>
+                    <button type="button" class="tool-tile" onclick="openMediaTab('live')"><span>📺</span><b>البث والمرئيات</b></button>
+                    <button type="button" class="tool-tile" onclick="openMediaTab('tadabor')"><span>✨</span><b>وقفات تدبرية</b></button>
+                    <button type="button" class="tool-tile" onclick="openMediaTab('audio-tafsir')"><span>🎧</span><b>التفسير الصوتي</b></button>
+                    <a href="#studio" class="tool-tile"><span>🎨</span><b>استوديو التصميم</b></a>
+                    <a href="#share-good" class="tool-tile"><span>💚</span><b>انشر الخير</b></a>
+                    <a href="#tafsir-compare" class="tool-tile"><span>⚖️</span><b>مقارنة التفاسير</b></a>
+                    <a href="#dictionary" class="tool-tile"><span>📚</span><b>معجم وغريب</b></a>
+                    <a href="#names" class="tool-tile"><span>✨</span><b>أسماء الله</b></a>
+                    <a href="#hadiths" class="tool-tile"><span>📜</span><b>أحاديث وفضائل</b></a>
+                    <button type="button" class="tool-tile" onclick="openAyahOfDay()"><span>🌟</span><b>آية اليوم</b></button>
+                </div>
+            </div>
+
+            <!-- Daily Wisdom / Verse / Hadith / Dua -->
+            <div id="dailyWisdom"></div>
+
+            <!-- Story of the Day -->
+            <div class="panel" id="dailyStory">
+                <div class="section-head">
+                    <h2 class="gold-text">🕌 قصة اليوم</h2>
+                    <span class="dim" id="dailyCycleLabel">تتغير يومياً</span>
+                </div>
+                <div id="storyContent"></div>
+            </div>
+
+            <!-- Social & Share Panel -->
+            <div class="panel" id="homeSocialPanel" style="text-align: center;">
+                <h3 class="gold-text" style="margin-bottom: 8px;">قنوات أنوار الفرقان الرسمية</h3>
+                <p class="dim" style="margin-bottom: 14px;">الدال على الخير كفاعله — تصفح كل الروابط مجمّعة أو اختر المنصة مباشرة</p>
+
+                <!-- All Links Grouped (Linktree + Share) -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px;">
+                    <a class="btn-gold" style="padding: 9px 18px; font-size: 0.88rem;" href="https://linktr.ee/anwaralfurqan" target="_blank" rel="noopener">🌳 كل الروابط مجمّعة (Linktree)</a>
+                    <button type="button" class="btn-ghost" style="padding: 9px 16px; font-size: 0.85rem;" onclick="shareSite()">📤 مشاركة الموقع</button>
+                    <button type="button" class="btn-ghost" style="padding: 9px 16px; font-size: 0.85rem;" onclick="copySiteLink()">🔗 نسخ الرابط</button>
+                </div>
+
+                <!-- Individual Channel Links -->
+                <div class="dim" style="font-size: 0.78rem; margin-bottom: 10px;">القنوات والحسابات الفردية:</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                    <a class="chip-btn" style="text-decoration:none;" href="https://www.youtube.com/channel/UCVhI-GyRLLR5660QRowSmLw" target="_blank" rel="noopener">▶️ يوتيوب</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://t.me/anwaralfurqan" target="_blank" rel="noopener">✈️ تيليجرام (أنوار الفرقان)</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://t.me/wecanbeoneinayah" target="_blank" rel="noopener">✈️ تيليجرام (آية)</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://whatsapp.com/channel/0029VbClHUC3GJOp5EVYdu2l" target="_blank" rel="noopener">💬 واتساب (الجديد)</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://whatsapp.com/channel/0029VakxPJMCBtx6M6kvXE2g" target="_blank" rel="noopener">💬 واتساب</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://instagram.com/anwaralfurqan1" target="_blank" rel="noopener">📷 إنستغرام 1</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://www.instagram.com/anwaralfurqan2/" target="_blank" rel="noopener">📷 إنستغرام الجديد</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://tiktok.com/@anwaralfurqan1" target="_blank" rel="noopener">🎵 تيك توك</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://www.facebook.com/profile.php?id=61585751752613" target="_blank" rel="noopener">📘 فيسبوك</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://www.threads.com/anwaralfurqan1" target="_blank" rel="noopener">🧵 ثريدز</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://x.com/anwar_alfurqan_" target="_blank" rel="noopener">𝕏 منصة X</a>
+                    <a class="chip-btn" style="text-decoration:none;" href="https://anwar-quran-nurture.lovable.app" target="_blank" rel="noopener">🌐 متتبع العادات (التطبيق)</a>
+                </div>
+
+                <p id="shareFeedback" class="dim" style="margin-top: 10px; font-size: 0.8rem; color: var(--success); min-height: 18px;"></p>
+                <p class="dim" style="margin-top: 8px; font-size: 0.72rem;">جميع الحقوق محفوظة © أنوار الفرقان 2026</p>
+            </div>
+        </section>
+
+        <!-- QURAN PAGE -->
+        <section id="page-quran" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">المصحف الشريف</h1>
+                <p class="dim">القراءة بالرسم العثماني، التجويد الملون، الأجزاء، الصفحات، والتفاسير</p>
+            </div>
+
+            <!-- Last Read & Bookmarks -->
+            <div id="quranBookmarksBox"></div>
+
+            <!-- Khatma Tracking -->
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <h3 class="gold-text" style="margin:0;">📖 متابعة الختمة</h3>
+                    <button type="button" class="chip-btn btn-gold" id="khatmaAutoBtn" onclick="toggleKhatmaAutoTrack()" title="احتساب صفحات الختمة تلقائياً عند تقليب صفحات المصحف أو القارئ">✅ احتساب تلقائي عند القراءة</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px;">
+                    <span id="khatmaPages">0 / 604 صفحة</span>
+                    <span class="gold-text" id="khatmaPercent">0%</span>
+                </div>
+                <div class="progress-container"><div class="progress-bar" id="khatmaBar" style="width: 0%;"></div></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                    <select id="khatmaPlanSelect" class="form-input" style="width:auto; min-width:190px; font-size:0.82rem; padding:6px 10px;" onchange="setKhatmaPlan(this.value)">
+                        <option value="30">خطة ختمة: 30 يوماً (20 ص/يوم)</option>
+                        <option value="15">خطة ختمة: 15 يوماً (40 ص/يوم)</option>
+                        <option value="10">خطة ختمة: 10 أيام (60 ص/يوم)</option>
+                        <option value="60">خطة ختمة: 60 يوماً (10 ص/يوم)</option>
+                    </select>
+                    <span class="dim" id="khatmaPlanGuide" style="font-size:0.78rem;">الورد اليومي: 20 صفحة (~4 صفحات بعد كل صلاة)</span>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 12px;">
+                    <input type="number" id="khatmaInput" min="1" max="604" placeholder="أضف صفحات قرأتها يدوياً..." class="form-input" style="flex: 1;">
+                    <button type="button" class="btn-gold" onclick="addKhatmaPages()">أضف</button>
+                    <button type="button" class="btn-ghost" onclick="resetKhatma()" title="بدء ختمة جديدة">↺</button>
+                </div>
+            </div>
+
+            <!-- Sheikh & Riwayah Audio Selector -->
+            <div class="panel" id="quranSheikhPanel">
+                <div class="section-head">
+                    <h3 class="gold-text">🎧 اختر الشيخ والرواية للاستماع</h3>
+                    <span class="chip-btn" id="quranRecitersBadge">جاري تحميل القراء...</span>
+                </div>
+                <div class="options-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="dim">ابحث عن اسم الشيخ:</label>
+                        <input type="text" id="quranReciterSearch" class="form-input" placeholder="مثال: الحصري، المنشاوي، العفاسي، عبد الباسط..." oninput="filterQuranSheikhs()">
+                    </div>
+                    <div>
+                        <label class="dim">الشيخ / القارئ:</label>
+                        <select id="quranReciterSelect" class="form-input" onchange="onQuranSheikhChange()"></select>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div class="dim" style="margin-bottom:6px; font-size:0.82rem;">الروايات والمصاحف المسجلة للشيخ (اضغط لاختيار الرواية):</div>
+                    <div id="quranRiwayatChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                </div>
+                <div id="quranNowPlayingLabel" class="gold-text" style="display:none; font-size:0.88rem; font-weight:700; margin-top:8px;"></div>
+                <audio id="quranSheikhAudio" controls style="display:none; width:100%; margin-top:8px;"></audio>
+            </div>
+
+            <!-- Index Tabs & Filter -->
+            <div class="panel">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px;" id="quranIndexTabs">
+                    <button type="button" class="btn-ghost btn-gold" onclick="setQuranTab('surahs')" data-qtab="surahs">📜 السور (114)</button>
+                    <button type="button" class="btn-ghost" onclick="setQuranTab('juz')" data-qtab="juz">📚 الأجزاء (30)</button>
+                    <button type="button" class="btn-ghost" onclick="setQuranTab('pages')" data-qtab="pages">📄 الصفحات (604)</button>
+                    <button type="button" class="btn-ghost" onclick="openTajweedMode()">🎨 التجويد الملون</button>
+                    <button type="button" class="btn-ghost" onclick="openPdfBook('saudi')">📖 المصحف (السعودي والشمرلي)</button>
+                    <button type="button" class="btn-ghost" onclick="openPdfSection('tafsir')">📚 التفسير (الجلالين وابن كثير والطبري)</button>
+                </div>
+
+                <div id="quranFilterRow" style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap;">
+                    <input type="text" id="surahFilterInput" placeholder="ابحث عن اسم السورة أو رقمها..." class="form-input" style="flex:1; min-width:180px;" oninput="renderQuranIndex()">
+                    <select id="surahTypeFilter" class="form-input" style="width:auto;" onchange="renderQuranIndex()">
+                        <option value="all">الكل</option>
+                        <option value="مكية">مكية</option>
+                        <option value="مدنية">مدنية</option>
+                    </select>
+                </div>
+
+                <div id="surahIndex" style="display: grid; grid-template-columns: 1fr; gap: 10px;"></div>
+            </div>
+        </section>
+
+        <!-- QURAN READER PAGE -->
+        <section id="page-quran-reader" class="page">
+            <div class="topbar-sticky reader-header">
+                <button type="button" class="btn-ghost" onclick="goBackFromReader()" style="padding: 6px 12px;">← عودة</button>
+                <div style="flex: 1; min-width: 0;">
+                    <h1 class="gold-text" id="readerSurahName" style="font-size: 1.15rem; margin: 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">اسم السورة</h1>
+                    <p class="dim" id="readerSurahInfo" style="font-size: 0.72rem; margin: 0;">مكية • ٧ آيات</p>
+                </div>
+                <button type="button" class="btn-ghost icon-btn" id="bookmarkBtn" onclick="toggleBookmarkCurrent()" title="حفظ علامة مرجعية">🔖</button>
+                <button type="button" class="btn-ghost icon-btn" onclick="toggleReaderOptions()" title="إعدادات القراءة والخط والتفسير">⚙️</button>
+            </div>
+
+            <!-- Quick Sheikh & Riwayah Bar inside Reader -->
+            <div class="panel" id="readerRiwayahStrip" style="margin-top:12px; padding:12px 14px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <select id="readerSheikhSelect" class="form-input" style="flex:1; min-width:155px; padding:8px 10px; font-size:0.85rem;" onchange="onReaderSheikhChange()"></select>
+                    <select id="readerRiwayahSelect" class="form-input" style="flex:1; min-width:155px; padding:8px 10px; font-size:0.85rem;" onchange="onReaderRiwayahChange()"></select>
+                    <button type="button" class="btn-gold" style="padding:8px 14px; font-size:0.82rem;" onclick="playReaderRiwayah()">▶ استماع بالرواية</button>
+                    <button type="button" class="btn-ghost" id="readerAyahModeBtn" style="padding:8px 12px; font-size:0.8rem;" onclick="switchToAyahAudioMode()">آية بآية</button>
+                </div>
+                <div id="readerRiwayahStatus" class="dim" style="font-size:0.75rem; margin-top:6px;">اختر الشيخ ثم الرواية المسجلة للاستماع، أو استخدم وضع «آية بآية».</div>
+                <!-- View Modes (List / Page / Facing Spread) & Thematic Coloring -->
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color);">
+                    <div id="readerViewModeBtns" style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" class="chip-btn" data-vmode="list" onclick="setReaderViewMode('list')">📜 عرض القائمة</button>
+                        <button type="button" class="chip-btn" data-vmode="page" onclick="setReaderViewMode('page')">📄 صفحة واحدة</button>
+                        <button type="button" class="chip-btn" data-vmode="spread" onclick="setReaderViewMode('spread')">📖 صفحتان متقابلتان</button>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <button type="button" class="chip-btn" id="thematicColorBtn" onclick="toggleThematicColoring()">🎨 التمييز الموضوعي</button>
+                        <span class="chip-btn" id="readerTimingBadge" style="display:none; border-color:var(--gold); color:var(--gold);">✨ مزامنة حية مع التلاوة</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thematic Legend (Hidden unless Thematic Coloring enabled) -->
+            <div id="thematicLegend" class="panel" style="display:none; margin-top: 12px; padding: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong class="gold-text" style="font-size:0.88rem;">🎨 دليل التمييز الموضوعي للآيات (مستلهم من التفسير الموضوعي)</strong>
+                    <button type="button" class="btn-ghost" style="padding:2px 10px; font-size:0.75rem;" onclick="toggleThematicColoring(false)">إخفاء</button>
+                </div>
+                <div id="thematicLegendItems" style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.76rem;"></div>
+            </div>
+
+            <!-- Reader Options Drawer -->
+            <div id="readerOptionsPanel" class="panel" style="display:none; margin-top: 15px;">
+                <h3 class="gold-text" style="margin-bottom: 12px;">⚙️ إعدادات المصحف والصوت والتفسير</h3>
+                <div class="options-grid">
+                    <div>
+                        <label class="dim">القارئ:</label>
+                        <select id="reciterSelect" class="form-input" onchange="changeReciter(this.value)"></select>
+                    </div>
+                    <div>
+                        <label class="dim">التفسير / الترجمة:</label>
+                        <select id="tafsirSelect" class="form-input" onchange="changeTafsir(this.value)"></select>
+                    </div>
+                    <div>
+                        <label class="dim">رسم المصحف:</label>
+                        <select id="editionSelect" class="form-input" onchange="changeEdition(this.value)"></select>
+                    </div>
+                    <div>
+                        <label class="dim">حجم الخط والأدوات:</label>
+                        <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-ghost" onclick="adjustFontSize(-0.15)">أ-</button>
+                            <button type="button" class="btn-ghost" onclick="adjustFontSize(0.15)">أ+</button>
+                            <button type="button" class="btn-ghost" id="repeatAyahBtn" onclick="toggleRepeatAyah()">🔁 تكرار الآية: إيقاف</button>
+                            <a id="downloadSurahBtn" class="btn-ghost" target="_blank" rel="noopener" style="text-decoration:none; display:none;">⬇ تحميل MP3</a>
+                            <button type="button" class="btn-ghost" onclick="openPdfSection('tafsir')">📚 كتب التفسير PDF</button>
+                            <a href="assets/data/jalalayn.json" download="تفسير_الجلالين.json" class="btn-ghost" style="text-decoration:none;">⬇ تحميل تفسير الجلالين JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tajweed Color Legend -->
+            <div id="tajweedLegend" class="panel" style="display:none; margin-top: 15px; padding: 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong class="gold-text" style="font-size:0.9rem;">🎨 دليل ألوان التجويد</strong>
+                    <button type="button" class="btn-ghost" style="padding:2px 10px; font-size:0.75rem;" onclick="document.getElementById('tajweedLegend').style.display='none'">إخفاء</button>
+                </div>
+                <div id="tajweedLegendItems" style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.75rem;"></div>
+            </div>
+
+            <div class="quran-content-container" style="padding: 15px 5px; text-align: center;">
+                <div id="quranText" class="quran-text-view">
+                    <div class="loader-inner">جاري تحميل السورة...</div>
+                </div>
+            </div>
+
+            <!-- Floating Audio Player Bar -->
+            <div class="reader-controls">
+                <button type="button" class="btn-ghost icon-btn" onclick="prevAyah()" title="الآية السابقة / رجوع 10ث">⏮</button>
+                <button type="button" class="btn-gold" id="playBtn" onclick="toggleAudio()" title="تشغيل / إيقاف التلاوة" style="width: 48px; height: 48px; border-radius: 50%; padding:0; font-size: 1.2rem;">▶</button>
+                <button type="button" class="btn-ghost icon-btn" onclick="nextAyah()" title="الآية التالية / تقديم 10ث">⏭</button>
+                <button type="button" class="btn-ghost icon-btn" onclick="skipReaderAudio(-10)" title="رجوع 10 ثوانٍ" style="font-size:0.75rem;">-10ث</button>
+                <button type="button" class="btn-ghost icon-btn" onclick="skipReaderAudio(10)" title="تقديم 10 ثوانٍ" style="font-size:0.75rem;">+10ث</button>
+                <div class="audio-status-info">
+                    <div id="audioAyahLabel" style="font-size:0.78rem; font-weight:700; color:var(--gold);">آية 1</div>
+                    <div id="audioReciterLabel" class="dim" style="font-size:0.68rem;">مشاري العفاسي</div>
+                </div>
+                <button type="button" class="btn-ghost icon-btn" id="repeatMiniBtn" onclick="toggleRepeatAyah()" title="تكرار الآية">🔁</button>
+            </div>
+        </section>
+
+        <!-- AZKAR PAGE -->
+        <section id="page-azkar" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📿 الأذكار والتسابيح (حصن المسلم)</h1>
+                <p class="dim">"أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" — 133 باباً و323 ذكراً موثقاً بالتشكيل والتخريج</p>
+            </div>
+
+            <!-- Audio Azkar + Hisn PDF + Alerts + Print Strip -->
+            <div class="panel" id="azkarAudioBar" style="padding:12px 14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span class="gold-text" style="font-weight:800; font-size:0.88rem;">🎧 الصوتيات والتنبيهات والكتاب PDF:</span>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" class="btn-gold" style="padding:6px 12px; font-size:0.8rem;" onclick="playAzkarAudio('morning')">▶ أذكار الصباح (العفاسي)</button>
+                        <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="playAzkarAudio('evening')">▶ أذكار المساء (العفاسي)</button>
+                        <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="playAzkarAudio('travel')">▶ دعاء السفر</button>
+                        <button type="button" class="btn-ghost" id="azkarAlertToggleBtn" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleAzkarDailyAlerts()">🔔 تنبيه الصباح والمساء</button>
+                        <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="openPdfBook('hisn-muslim')">📕 حصن المسلم PDF</button>
+                        <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="printCurrentAzkarSection()">🖨️ طباعة / PDF</button>
+                        <a href="#share-good" class="btn-gold" style="padding:6px 12px; font-size:0.8rem;">💚 انشر الخير</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="padding:14px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <input type="text" id="azkarSearchInput" class="form-input" style="flex:1; min-width:190px;" placeholder="🔍 ابحث في جميع الأذكار وأبواب حصن المسلم..." oninput="renderAzkar()">
+                    <select id="azkarChapterSelect" class="form-input" style="flex:1; min-width:190px; display:none;" onchange="setAzkarChapter(this.value)"></select>
+                    <button type="button" class="btn-ghost" style="padding:8px 12px; font-size:0.82rem;" onclick="toggleCustomZikrForm()">➕ ذكر خاص</button>
+                </div>
+
+                <!-- Custom Zikr Creation Form -->
+                <div id="customZikrForm" style="display:none; background:rgba(212,162,76,0.06); border:1px solid var(--border-color); border-radius:14px; padding:12px; margin-bottom:10px;">
+                    <div style="display:grid; gap:8px;">
+                        <textarea id="customZikrText" class="form-input" rows="2" placeholder="اكتب الذكر أو الدعاء المأثور الصحيح..."></textarea>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                            <input type="number" id="customZikrCount" class="form-input" style="width:110px;" min="1" max="1000" value="3" placeholder="العدد">
+                            <input type="text" id="customZikrSource" class="form-input" style="flex:1; min-width:160px;" placeholder="المصدر أو الفضل (اختياري)">
+                            <button type="button" class="btn-gold" style="padding:8px 14px; font-size:0.84rem;" onclick="submitCustomZikr()">حفظ في المفضلة</button>
+                            <button type="button" class="btn-ghost" style="padding:8px 12px; font-size:0.84rem;" onclick="toggleCustomZikrForm(false)">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; overflow-x: auto; gap: 8px; padding-bottom: 8px; margin-bottom: 10px;" id="azkarTabs"></div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="gold-text" id="azkarCatSummary" style="font-weight:800; font-size:0.86rem;">اضغط على الذكر للعدّ</span>
+                        <span class="chip-btn" id="azkarRepeatsSummary" style="font-size:0.74rem;">متبقي 0 تكرار</span>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" class="chip-btn" id="azkarShortToggleBtn" onclick="toggleAzkarCompactMode()" title="التبديل بين الأذكار الكاملة والمختصرة" style="display:none;">⚡ المختصر</button>
+                        <button type="button" class="chip-btn" id="azkarTransToggleBtn" onclick="toggleAzkarShowTrans()" title="إظهار أو إخفاء النطق اللاتيني والترجمة الإنجليزية">🌐 النطق والترجمة</button>
+                        <button type="button" class="chip-btn" id="azkarDigitsBtn" onclick="toggleAzkarDigits()" title="التبديل بين الأرقام العربية المشرقية ١٢٣ والإنجليزية 123">🔢 ١٢٣</button>
+                        <button type="button" class="chip-btn" id="azkarCountDirBtn" onclick="toggleAzkarCountDir()" title="طريقة العد: تنازلي أو تصاعدي">🔄 تنازلي</button>
+                        <button type="button" class="chip-btn" onclick="adjustAzkarFont(-0.1)" title="تصغير الخط">ع−</button>
+                        <button type="button" class="chip-btn" onclick="adjustAzkarFont(0.1)" title="تكبير الخط">ع+</button>
+                        <button type="button" class="chip-btn" id="azkarHideDoneBtn" onclick="toggleAzkarHideDone()" title="إخفاء الأذكار المكتملة">👁️ إخفاء المنجز</button>
+                        <button type="button" class="chip-btn" onclick="resetCurrentAzkarCat()" title="إعادة العدّ لهذا القسم">↺ تصفير</button>
+                    </div>
+                </div>
+                <div class="progress-container" style="margin:8px 0 0; height:7px;"><div class="progress-bar" id="azkarCatProgressBar" style="width:0%;"></div></div>
+                <div class="dim" style="font-size:0.72rem; margin-top:6px;">💡 اضغط على الذكر أو العدّاد الحلقي (أو مفتاح <kbd style="background:rgba(128,128,128,0.18); padding:1px 6px; border-radius:5px;">Space</kbd> على اللابتوب) للعدّ</div>
+            </div>
+
+            <div id="azkarCompletionBanner" style="display:none;"></div>
+            <div id="azkarList" class="azkar-list"></div>
+
+            <!-- Famous 12 Azkar Quick Access Panel (inspired by SurahQuran) -->
+            <div class="panel" id="azkarFamousPanel" style="margin-top: 22px;">
+                <div class="section-head" style="margin-bottom:10px;">
+                    <h3 class="gold-text">🌟 أذكار مشهورة (وصول سريع)</h3>
+                    <span class="dim" style="font-size:0.78rem;">اضغط لفتح الذكر مع شرحه وفضله</span>
+                </div>
+                <div id="azkarFamousChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+
+            <!-- Digital Tasbih Section -->
+            <div class="panel" style="margin-top: 30px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h2 class="gold-text">📿 السبحة الإلكترونية</h2>
+                    <p class="dim">إجمالي التسبيحات: <span id="tasbihTotal">0</span></p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;" id="tasbihPhrases"></div>
+
+                <div class="tasbih-wrapper">
+                    <button type="button" class="tasbih-circle" onclick="tapTasbih()">
+                        <span class="tasbih-count" id="tasbihCount">0</span>
+                        <span class="tasbih-label" id="tasbihPhraseLabel">سبحان الله</span>
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px;">
+                        <span id="tasbihTargetLbl">الهدف: 33</span>
+                        <span id="tasbihPercentLbl">0%</span>
+                    </div>
+                    <div class="progress-container"><div class="progress-bar" id="tasbihBar" style="width: 0%;"></div></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn-ghost tasbih-target-btn" data-target="33" onclick="setTasbihTarget(33)">٣٣</button>
+                    <button type="button" class="btn-ghost tasbih-target-btn" data-target="100" onclick="setTasbihTarget(100)">١٠٠</button>
+                    <button type="button" class="btn-ghost tasbih-target-btn" data-target="1000" onclick="setTasbihTarget(1000)">١٠٠٠</button>
+                    <button type="button" class="btn-ghost" onclick="resetTasbih()">↺</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HABITS PAGE -->
+        <section id="page-habits" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">تتبع العادات</h1>
+                <p class="dim">سجل التزامك اليومي بعباداتك</p>
+            </div>
+
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap:wrap; gap:10px;">
+                    <h2 class="gold-text">📅 سجل الالتزام (آخر 7 أيام)</h2>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-ghost" style="padding: 8px 12px; font-size: 0.8rem;" onclick="toggleHabitManage()">⚙️ إدارة</button>
+                        <button type="button" class="btn-gold" style="padding: 8px 15px; font-size: 0.8rem;" onclick="showAddHabit()">عادة جديدة +</button>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto; padding-bottom: 10px;">
+                    <table class="habit-table" id="habitsTable"></table>
+                </div>
+            </div>
+
+            <div class="panel" id="habitManagePanel" style="display: none;">
+                <div class="section-head">
+                    <h3 class="gold-text">تعديل وحذف العادات</h3>
+                    <button type="button" class="btn-ghost" style="padding:4px 10px;" onclick="toggleHabitManage()">✕</button>
+                </div>
+                <div id="habitManageList" style="margin-top: 10px;"></div>
+            </div>
+        </section>
+
+        <!-- ACCOUNTABILITY PAGE -->
+        <section id="page-accountability" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">المحاسبة اليومية</h1>
+                <p class="dim">أثر عمر بن الخطاب رضي الله عنه: «حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا»</p>
+            </div>
+
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 class="gold-text">⚖️ نتيجة اليوم</h3>
+                    <span class="dim" id="accCount">0/0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.1rem; margin-bottom: 5px; font-weight: 800;">
+                    <span class="gold-text" id="accPercent">0%</span>
+                </div>
+                <div class="progress-container"><div class="progress-bar" id="accBar" style="width: 0%;"></div></div>
+
+                <div id="accQuestions" style="margin-top: 25px;"></div>
+
+                <div style="margin-top: 20px;">
+                    <h3 class="gold-text" style="margin-bottom: 10px;">✍️ خواطر ونيات</h3>
+                    <textarea id="accWins" placeholder="ما أحمد الله عليه اليوم..." class="form-input" style="width: 100%; min-height: 80px; margin-bottom: 10px;"></textarea>
+                    <textarea id="accPlan" placeholder="نيتي وخطتي لغدٍ إن شاء الله..." class="form-input" style="width: 100%; min-height: 80px;"></textarea>
+                </div>
+
+                <button type="button" class="btn-gold" style="width: 100%; margin-top: 20px;" onclick="saveAccountability()">حفظ محاسبة اليوم</button>
+                <p id="accStatus" style="text-align: center; color: var(--success); margin-top: 10px; font-size: 0.9rem;"></p>
+            </div>
+
+            <div class="panel">
+                <h3 class="gold-text" style="margin-bottom: 15px;">📊 الأداء الأسبوعي الحقيقي (آخر 7 أيام)</h3>
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 140px; align-items: flex-end;" id="accWeek"></div>
+            </div>
+        </section>
+
+        <!-- HIFZ (MEMORIZATION) PAGE -->
+        <section id="page-hifz" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">🧠 حفظ القرآن الكريم</h1>
+                <p class="dim">اخفِ الآيات لتسمّع لنفسك، وكرّر الآيات مع القارئ حتى الإتقان</p>
+            </div>
+
+            <div class="panel">
+                <div class="options-grid">
+                    <div>
+                        <label class="dim">اختر السورة:</label>
+                        <select id="hifzSurahSelect" class="form-input" onchange="loadHifzSurah()"></select>
+                    </div>
+                    <div>
+                        <label class="dim">اختر القارئ للتكرار:</label>
+                        <select id="hifzReciterSelect" class="form-input" onchange="changeReciter(this.value)"></select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:15px;">
+                    <button type="button" class="btn-gold" id="hifzToggleHideBtn" onclick="toggleHifzMask()">👁️ إخفاء النص للتسميع</button>
+                    <button type="button" class="btn-ghost" onclick="toggleHifzMarkSurah()" id="hifzMarkBtn">☆ تحديد السورة كمحفوظة</button>
+                    <span class="chip-btn" id="hifzProgressBadge">المحفوظ: 0 / 114 سورة</span>
+                </div>
+            </div>
+
+            <div id="hifzAyahsContainer" class="panel">
+                <p class="dim" style="text-align:center;">جاري تحميل آيات السورة...</p>
+            </div>
+        </section>
+
+        <!-- QURAN QUIZ PAGE -->
+        <section id="page-quiz" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📝 اختبار القرآن الكريم</h1>
+                <p class="dim">اختبر حفظك ومعرفتك بسور وآيات كتاب الله</p>
+            </div>
+
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn-ghost btn-gold" onclick="startQuiz('mixed')" data-quiztype="mixed">تحدي شامل</button>
+                        <button type="button" class="btn-ghost" onclick="startQuiz('surah')" data-quiztype="surah">أين تقع الآية؟</button>
+                        <button type="button" class="btn-ghost" onclick="startQuiz('info')" data-quiztype="info">معلومات السور</button>
+                    </div>
+                    <span class="chip-btn" id="quizScoreBadge">النقاط: 0 | أفضل نتيجة: 0</span>
+                </div>
+
+                <div id="quizBody">
+                    <p class="dim" style="text-align:center;">جاري تحضير السؤال...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DICTIONARY & TAJWEED PAGE -->
+        <section id="page-dictionary" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📚 معجم الكلمات وأحكام التجويد</h1>
+                <p class="dim">تفسير غريب القرآن، البحث في المفردات، ودليل ألوان التجويد</p>
+            </div>
+
+            <div class="panel">
+                <div class="section-head" style="margin-bottom:10px;">
+                    <h3 class="gold-text">🔍 ابحث في غريب القرآن ومعاني المفردات</h3>
+                    <span class="chip-btn" id="dictCountBadge">0 كلمة</span>
+                </div>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <input type="text" id="dictSearchInput" class="form-input" style="flex:1;" placeholder="ابحث عن كلمة أو سورة (مثال: الصمد، قانتين، الكهف)..." oninput="renderDictionary()">
+                    <button type="button" class="btn-gold" onclick="searchWordByWordAPI()">بحث بالآيات</button>
+                </div>
+                <div id="dictApiResults" style="margin-bottom:15px;"></div>
+                <div id="dictList" style="display:grid; gap:10px; max-height:460px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="panel">
+                <h3 class="gold-text" style="margin-bottom:10px;">📖 غريب القرآن الشامل بالسورة (من مصادر السراج والبيان)</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                    <select id="dictSurahSelect" class="form-input" style="flex:1; min-width:200px;" onchange="loadGharibSurah(this.value)"></select>
+                    <button type="button" class="btn-gold" onclick="loadGharibSurah(document.getElementById('dictSurahSelect').value)">عرض غريب السورة</button>
+                </div>
+                <div id="dictGharibSurahList" style="display:grid; gap:10px; max-height:420px; overflow-y:auto;">
+                    <p class="dim">اختر سورة من القائمة لعرض شرح مفرداتها وغريب ألفاظها كاملاً.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="gold-text" style="margin-bottom:12px;">⚠️ تنبيهات وأخطاء التلاوة الشائعة (اللحن الجلي والخفي)</h3>
+                <div id="recitationMistakesList" style="display:grid; gap:10px;"></div>
+            </div>
+
+            <div class="panel">
+                <h3 class="gold-text" style="margin-bottom:12px;">🎨 أحكام التجويد وألوانها في المصحف</h3>
+                <div id="tajweedRulesList" style="display:grid; gap:10px;"></div>
+            </div>
+        </section>
+
+        <!-- RADIO & MP3 PAGE -->
+        <section id="page-radio" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📻 إذاعة القرآن والمصاحف MP3</h1>
+                <p class="dim">بث مباشر لإذاعات القرآن الكريم + استماع وتحميل السور كاملة MP3</p>
+            </div>
+
+            <!-- Live Radio Player -->
+            <div class="panel">
+                <div class="section-head">
+                    <h3 class="gold-text">📡 إذاعة القرآن الكريم (بث مباشر)</h3>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <span id="radioCountBadge" class="chip-btn">جاري التحميل...</span>
+                        <span id="radioStatusBadge" class="chip-btn">جاهز</span>
+                    </div>
+                </div>
+                <div id="radioNowPlaying" style="margin-bottom:12px; font-weight:700; color:var(--gold); display:none;"></div>
+                <audio id="radioAudio" controls style="width:100%; margin-bottom:15px; display:none;"></audio>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
+                    <input type="text" id="radioSearchInput" class="form-input" style="flex:1; min-width:200px;" placeholder="🔍 ابحث في الإذاعات (مثال: الحصري، المنشاوي، تفسير، رقية)..." oninput="renderFilteredRadios()">
+                    <div id="radioCategoryFilter" style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" class="chip-btn btn-gold" data-rcat="all" onclick="setRadioCatFilter('all')">الكل</button>
+                        <button type="button" class="chip-btn" data-rcat="reciters" onclick="setRadioCatFilter('reciters')">🎙️ قراء وتلاوات</button>
+                        <button type="button" class="chip-btn" data-rcat="tafsir" onclick="setRadioCatFilter('tafsir')">📚 تفسير وأذكار ورقية</button>
+                    </div>
+                </div>
+                <div id="radioList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap:10px; max-height:460px; overflow-y:auto;">
+                    <p class="dim">جاري جلب الإذاعات...</p>
+                </div>
+            </div>
+
+            <!-- Full Surah MP3 Download/Stream -->
+            <div class="panel">
+                <div class="section-head">
+                    <h3 class="gold-text">🎧 المصحف المرتل MP3 (مكتبة القراء الشاملة)</h3>
+                    <span class="chip-btn" id="mp3RecitersCountBadge">جاري التحميل...</span>
+                </div>
+                <div class="options-grid" style="margin-bottom:12px;">
+                    <div>
+                        <label class="dim">ابحث عن قارئ:</label>
+                        <input type="text" id="mp3ReciterSearch" class="form-input" placeholder="مثال: العفاسي، الحصري، المنشاوي، القطامي..." oninput="filterMp3Reciters()">
+                    </div>
+                    <div>
+                        <label class="dim">القارئ:</label>
+                        <select id="mp3ReciterSelect" class="form-input" onchange="onMp3ReciterChange()"></select>
+                    </div>
+                    <div>
+                        <label class="dim">الرواية / المصحف:</label>
+                        <select id="mp3MoshafSelect" class="form-input" onchange="renderMp3Surahs()"></select>
+                    </div>
+                    <div>
+                        <label class="dim">تصفية السورة:</label>
+                        <input type="text" id="mp3SurahFilter" class="form-input" placeholder="اكتب اسم السورة..." oninput="renderMp3Surahs()">
+                    </div>
+                </div>
+                <audio id="mp3SurahAudio" controls style="width:100%; margin-bottom:15px; display:none;"></audio>
+                <div id="mp3SurahsList" style="display:grid; gap:8px; max-height:420px; overflow-y:auto;"></div>
+            </div>
+        </section>
+
+        <!-- 99 NAMES OF ALLAH PAGE -->
+        <section id="page-names" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">🕌 أسماء الله الحسنى</h1>
+                <p class="dim">"وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا"</p>
+            </div>
+
+            <div class="panel">
+                <input type="text" id="namesSearchInput" class="form-input" style="width:100%; margin-bottom:15px;" placeholder="ابحث في أسماء الله الحسنى أو معانيها..." oninput="renderNamesOfAllah()">
+                <div id="namesGrid" class="names-grid"></div>
+            </div>
+        </section>
+
+        <!-- HADITHS & VIRTUES PAGE -->
+        <section id="page-hadiths" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📜 الموسوعة الحديثية وفضائل السور</h1>
+                <p class="dim">الأحاديث النبوية، الأحاديث الصحيحة، الباحث الحديثي، كتب الحديث والكتب الستة</p>
+            </div>
+
+            <!-- Hadith Section Switcher -->
+            <div class="panel" style="padding:14px;">
+                <div id="hadithMainTabs" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                    <button type="button" class="btn-ghost btn-gold" data-htab="selected" onclick="openHadithTab('selected')">📜 الأحاديث النبوية</button>
+                    <button type="button" class="btn-ghost" data-htab="sahih" onclick="openHadithTab('sahih')">✅ الأحاديث الصحيحة</button>
+                    <button type="button" class="btn-ghost" data-htab="search" onclick="openHadithTab('search')">🔍 الباحث الحديثي</button>
+                    <button type="button" class="btn-ghost" data-htab="books" onclick="openHadithTab('books')">📚 كتب الحديث النبوي</button>
+                    <button type="button" class="btn-ghost" data-htab="six" onclick="openHadithTab('six')">📖 الكتب الستة</button>
+                    <a href="#azkar" class="btn-ghost">📿 الأذكار</a>
+                    <a href="#duas" class="btn-ghost">🤲 الأدعية</a>
+                </div>
+            </div>
+
+            <!-- Tab 1: Selected Hadiths & Surah Virtues -->
+            <div id="hadithPanelSelected" class="hadith-tabpanel">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">📜 مختارات من الأحاديث النبوية الشريفة</h3>
+                    <div id="hadithLibraryList" style="display:grid; gap:12px;"></div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">📖 فضائل سور القرآن الكريم</h3>
+                    <div id="virtuesList" style="display:grid; gap:10px;"></div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Sahih Hadiths (Bukhari & Muslim) -->
+            <div id="hadithPanelSahih" class="hadith-tabpanel" style="display:none;">
+                <div class="panel">
+                    <div class="section-head">
+                        <h3 class="gold-text">✅ روائع الأحاديث الصحيحة (البخاري ومسلم)</h3>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="chip-btn" onclick="loadSahihSample('ara-bukhari', 1)">📖 باب الوحي (البخاري)</button>
+                            <button type="button" class="chip-btn" onclick="loadSahihSample('ara-bukhari', 2)">✨ باب الإيمان (البخاري)</button>
+                            <button type="button" class="chip-btn" onclick="loadSahihSample('ara-muslim', 1)">📗 مقدمة والإيمان (مسلم)</button>
+                        </div>
+                    </div>
+                    <div id="sahihHadithsList" style="display:grid; gap:12px;"></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Hadith Search Engine -->
+            <div id="hadithPanelSearch" class="hadith-tabpanel" style="display:none;">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:10px;">🔍 الباحث الحديثي في الكتب الستة</h3>
+                    <p class="dim" style="margin-bottom:12px;">ابحث في المتون الصحيحة بأي كلمة عربية (يتم البحث بتجاهل التشكيل تلقائياً)</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                        <select id="hadithSearchBook" class="form-input" style="width:auto; min-width:190px;">
+                            <option value="ara-bukhari">صحيح البخاري</option>
+                            <option value="ara-muslim">صحيح مسلم</option>
+                            <option value="ara-abudawud">سنن أبي داود</option>
+                            <option value="ara-tirmidhi">جامع الترمذي</option>
+                            <option value="ara-nasai">سنن النسائي</option>
+                            <option value="ara-ibnmajah">سنن ابن ماجه</option>
+                        </select>
+                        <input type="text" id="hadithSearchInput" class="form-input" style="flex:1; min-width:200px;" placeholder="مثال: إنما الأعمال بالنيات، بر الوالدين، الصدقة..." onkeydown="if(event.key==='Enter') runHadithSearch()">
+                        <button type="button" class="btn-gold" onclick="runHadithSearch()">بحث حديثي</button>
+                    </div>
+                    <div id="hadithSearchStatus" class="dim" style="margin-bottom:10px;"></div>
+                    <div id="hadithSearchResults" style="display:grid; gap:12px;"></div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Hadith Books -->
+            <div id="hadithPanelBooks" class="hadith-tabpanel" style="display:none;">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">📚 كتب الحديث النبوي المعتمدة</h3>
+                    <div id="hadithBooksGrid" style="display:grid; gap:12px;"></div>
+                </div>
+            </div>
+
+            <!-- Tab 5: Six Canonical Books Browser -->
+            <div id="hadithPanelSix" class="hadith-tabpanel" style="display:none;">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">📖 تصفح الكتب الستة (قراءة PDF والأبواب)</h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" id="sixBooksSelector"></div>
+
+                    <!-- Selected Book Mode & Download Bar -->
+                    <div id="sixBookActionBar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(212,162,76,0.08); border:1px solid var(--border-color); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+                        <div>
+                            <div class="gold-text" id="sixBookActiveTitle" style="font-weight:900; font-size:1.02rem;">صحيح البخاري</div>
+                            <div class="dim" id="sixBookActiveAuthor" style="font-size:0.78rem;">—</div>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                            <button type="button" class="btn-ghost btn-gold" id="sixBookModePdfBtn" style="padding:7px 14px; font-size:0.84rem;" onclick="setSixBookView('pdf')">📕 قراءة الكتاب PDF</button>
+                            <button type="button" class="btn-ghost" id="sixBookModeChaptersBtn" style="padding:7px 14px; font-size:0.84rem;" onclick="setSixBookView('chapters')">📑 الأبواب والأحاديث</button>
+                            <a id="sixBookPdfDownloadBtn" href="#" download="hadith-book.pdf" target="_blank" rel="noopener" class="btn-gold" style="padding:7px 14px; font-size:0.84rem;">⬇ تحميل PDF</a>
+                        </div>
+                    </div>
+
+                    <!-- In-Page PDF Reader Box -->
+                    <div id="sixBookPdfBox">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <span class="dim" id="sixBookPdfNote" style="font-size:0.8rem;">تصفح الكتاب كاملاً بصيغة PDF مباشرة داخل الموقع دون مغادرة الصفحة</span>
+                            <button type="button" class="chip-btn" id="sixBookExpandBtn" onclick="toggleSixBookPdfExpand()">⛶ توسيع شاشة القراءة</button>
+                        </div>
+                        <iframe id="sixBookPdfFrame" title="عارض كتب الحديث PDF" loading="lazy" allowfullscreen style="width:100%; height:72vh; min-height:460px; border:1px solid var(--border-color); border-radius:16px; background:#ffffff;"></iframe>
+                    </div>
+
+                    <!-- Text Chapters & Hadith Number Search Box -->
+                    <div id="sixBookChaptersBox" style="display:none;">
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;">
+                            <select id="sixBookChapterSelect" class="form-input" style="flex:1; min-width:220px;" onchange="loadSixBookSection(this.value)"></select>
+                            <input type="number" id="sixBookHadithNum" class="form-input" style="width:130px;" min="1" placeholder="رقم الحديث..." onkeydown="if(event.key==='Enter') jumpToHadithNumber()">
+                            <button type="button" class="btn-ghost" onclick="jumpToHadithNumber()">عرض برقم الحديث</button>
+                        </div>
+                        <div id="sixBookStatus" class="dim" style="margin-bottom:10px;"></div>
+                        <div id="sixBookHadithsList" style="display:grid; gap:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DUAS LIBRARY PAGE -->
+        <section id="page-duas" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">🤲 مكتبة الأدعية المصنفة</h1>
+                <p class="dim">أدعية من القرآن الكريم، أدعية الأنبياء، والأدعية النبوية الصحيحة</p>
+            </div>
+
+            <div style="display:flex; overflow-x:auto; gap:8px; padding-bottom:12px; margin-bottom:10px;" id="duasTabs"></div>
+            <div class="panel">
+                <input type="text" id="duasSearchInput" class="form-input" style="margin-bottom:15px;" placeholder="ابحث في الأدعية..." oninput="renderDuas()">
+                <div id="duasList" style="display:grid; gap:12px;"></div>
+            </div>
+        </section>
+
+        <!-- SEERAH PAGE -->
+        <section id="page-seerah" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">🕌 السيرة النبوية الشريفة</h1>
+                <p class="dim">محطات سيرة نبينا محمد ﷺ مرتبة زمنياً من المولد حتى حجة الوداع</p>
+            </div>
+
+            <div class="panel">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <input type="text" id="seerahSearchInput" class="form-input" style="flex:1; min-width:210px;" placeholder="🔍 ابحث في أحداث السيرة والغزوات (مثال: بدر، الخندق، الطائف، فتح مكة)..." oninput="renderSeerah()">
+                    <span class="chip-btn" id="seerahCountBadge">0 محطة</span>
+                </div>
+                <div id="seerahStageFilter" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+                    <button type="button" class="chip-btn btn-gold" data-sstage="all" onclick="setSeerahStage('all')">الكل</button>
+                    <button type="button" class="chip-btn" data-sstage="قبل البعثة" onclick="setSeerahStage('قبل البعثة')">قبل البعثة</button>
+                    <button type="button" class="chip-btn" data-sstage="العهد المكي" onclick="setSeerahStage('العهد المكي')">العهد المكي</button>
+                    <button type="button" class="chip-btn" data-sstage="الهجرة والتأسيس" onclick="setSeerahStage('الهجرة والتأسيس')">الهجرة والتأسيس</button>
+                    <button type="button" class="chip-btn" data-sstage="الغزوات والفتح" onclick="setSeerahStage('الغزوات والفتح')">الغزوات والفتح</button>
+                    <button type="button" class="chip-btn" data-sstage="حجة الوداع والوفاة" onclick="setSeerahStage('حجة الوداع والوفاة')">حجة الوداع والوفاة</button>
+                </div>
+                <div id="seerahTimeline" class="seerah-timeline"></div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE PDF VIEWER PAGE (MUSHAFS & TAFSIRS) -->
+        <section id="page-saudi-mushaf" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text" id="pdfBookTitle">📖 المصحف الشريف — الطبعة السعودية</h1>
+                <p class="dim" id="pdfBookSubtitle">اختر بين المصحف السعودي ومصحف الشمرلي أو كتب التفسير وتصفحها مباشرة بصيغة PDF</p>
+            </div>
+
+            <div class="panel">
+                <!-- Level 1: Section Switcher (Mushaf vs Tafsir vs Hadith Books) -->
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
+                    <button type="button" class="btn-ghost btn-gold" id="pdfCatMushaf" onclick="openPdfSection('mushaf')">📖 المصحف</button>
+                    <button type="button" class="btn-ghost" id="pdfCatTafsir" onclick="openPdfSection('tafsir')">📚 التفسير</button>
+                    <button type="button" class="btn-ghost" id="pdfCatHadith" onclick="openPdfSection('hadith')">📜 كتب الحديث والأذكار</button>
+                </div>
+
+                <!-- Level 2A: Mushaf Switcher -->
+                <div id="pdfMushafSubTabs" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                    <button type="button" class="btn-ghost btn-gold" id="pdfTabSaudi" onclick="openPdfBook('saudi')">📗 المصحف السعودي</button>
+                    <button type="button" class="btn-ghost" id="pdfTabShammarli" onclick="openPdfBook('shammarli')">📕 مصحف الشمرلي</button>
+                </div>
+
+                <!-- Level 2B: Tafsir Switcher -->
+                <div id="pdfTafsirSubTabs" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                    <button type="button" class="btn-ghost" id="pdfTabJalalayn" onclick="openPdfBook('jalalayn')">📘 تفسير الجلالين</button>
+                    <button type="button" class="btn-ghost" id="pdfTabIbnKathir" onclick="openPdfBook('ibn-kathir')">📙 تفسير ابن كثير</button>
+                    <button type="button" class="btn-ghost" id="pdfTabTabari" onclick="openPdfBook('tabari')">📒 تفسير الطبري</button>
+                </div>
+
+                <!-- Level 2C: Hadith & Hisn Books Switcher -->
+                <div id="pdfHadithSubTabs" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                    <button type="button" class="btn-ghost" id="pdfTabBukhari" onclick="openPdfBook('bukhari')">📗 صحيح البخاري</button>
+                    <button type="button" class="btn-ghost" id="pdfTabMuslim" onclick="openPdfBook('muslim')">📘 صحيح مسلم</button>
+                    <button type="button" class="btn-ghost" id="pdfTabAbudawud" onclick="openPdfBook('abudawud')">📙 سنن أبي داود</button>
+                    <button type="button" class="btn-ghost" id="pdfTabTirmidhi" onclick="openPdfBook('tirmidhi')">📒 جامع الترمذي</button>
+                    <button type="button" class="btn-ghost" id="pdfTabNasai" onclick="openPdfBook('nasai')">📕 سنن النسائي</button>
+                    <button type="button" class="btn-ghost" id="pdfTabIbnmajah" onclick="openPdfBook('ibnmajah')">📔 سنن ابن ماجه</button>
+                    <button type="button" class="btn-ghost" id="pdfTabHisnMuslim" onclick="openPdfBook('hisn-muslim')">🛡️ حصن المسلم</button>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <a id="pdfDownloadBtn" href="assets/books/saudi-mushaf.pdf" download="مصحف_المدينة_المنورة_السعودي.pdf" class="btn-gold">⬇ تحميل الملف PDF</a>
+                        <button type="button" class="btn-ghost" id="pdfExpandBtn" onclick="toggleMainPdfExpand()">⛶ توسيع شاشة القراءة</button>
+                        <a id="pdfJalalaynJsonBtn" href="assets/data/jalalayn.json" download="تفسير_الجلالين.json" class="btn-ghost" style="display:none;">📄 تحميل الجلالين (JSON)</a>
+                    </div>
+                </div>
+
+                <!-- Interactive PDF Viewer Controls -->
+                <div id="pdfControlsBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(128,128,128,0.08); padding:10px 12px; border-radius:14px; margin-bottom:12px;">
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfPrevPage()">▶ السابقة</button>
+                        <span id="pdfPageStatus" class="chip-btn">صفحة 1 / —</span>
+                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfNextPage()">التالية ◀</button>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <select id="pdfSurahSelect" class="form-input" style="width:auto; padding:7px 10px; font-size:0.85rem;" onchange="pdfJumpToSurah(this.value)"></select>
+                        <select id="pdfVolumeSelect" class="form-input" style="display:none; width:auto; padding:7px 10px; font-size:0.85rem;" onchange="pdfJumpToVolume(this.value)"></select>
+                        <input type="number" id="saudiPageInput" class="form-input" style="width:95px; padding:7px 10px;" min="1" max="640" placeholder="صفحة..." onkeydown="if(event.key==='Enter') pdfJumpToInput()">
+                        <button type="button" class="btn-ghost" style="padding:7px 12px;" onclick="pdfJumpToInput()">انتقال</button>
+                        <button type="button" class="btn-ghost" style="padding:7px 10px;" onclick="pdfZoom(-0.2)" title="تصغير">➖</button>
+                        <button type="button" class="btn-ghost" style="padding:7px 10px;" onclick="pdfZoom(0.2)" title="تكبير">➕</button>
+                    </div>
+                </div>
+
+                <div id="pdfViewerContainer" style="width:100%; min-height:60vh; max-height:80vh; overflow:auto; border:1px solid var(--border-color); border-radius:16px; background:#111; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:12px;">
+                    <p id="pdfLoadingMsg" class="dim" style="margin:40px 0;">جاري تحميل عارض المصحف الشريف PDF...</p>
+                    <canvas id="pdfCanvas" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                </div>
+
+                <iframe id="saudiFallbackFrame" title="مصحف المدينة المنورة PDF" style="display:none; width:100%; height:76vh; border:1px solid var(--border-color); border-radius:16px; background:#ffffff; margin-top:10px;"></iframe>
+            </div>
+        </section>
+
+        <!-- HIJRI & GREGORIAN CALENDAR + ISLAMIC SEASONS PAGE -->
+        <section id="page-calendar" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📅 التقويم الهجري والمناسبات الإسلامية</h1>
+                <p class="dim">التاريخ الهجري والميلادي معاً، الأيام المستحب صيامها، وتنبيهات المواسم الإيمانية</p>
+            </div>
+
+            <!-- Upcoming Seasons & Fasting Alerts -->
+            <div class="panel">
+                <div class="section-head">
+                    <h3 class="gold-text">🔔 تنبيهات المواسم الإيمانية والصيام المستحب</h3>
+                    <button type="button" class="chip-btn" id="calNotifyBtn" onclick="requestSeasonNotifications()">🔔 تفعيل إشعارات المواسم</button>
+                </div>
+                <div id="calendarSeasonAlerts" class="cal-alerts-grid"></div>
+            </div>
+
+            <!-- Interactive Calendar Grid -->
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-ghost btn-gold" id="calModeHijriBtn" onclick="setCalendarMode('hijri')">🌙 عرض الشهر الهجري</button>
+                        <button type="button" class="btn-ghost" id="calModeGregBtn" onclick="setCalendarMode('greg')">📆 عرض الشهر الميلادي</button>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <span class="dim" style="font-size:0.78rem;">تصحيح الرؤية:</span>
+                        <button type="button" class="chip-btn" onclick="adjustHijriOffset(-1)">-1 يوم</button>
+                        <span class="chip-btn" id="calOffsetBadge">0</span>
+                        <button type="button" class="chip-btn" onclick="adjustHijriOffset(1)">+1 يوم</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; background:rgba(128,128,128,0.06); padding:10px 14px; border-radius:14px;">
+                    <button type="button" class="btn-ghost" style="padding:7px 14px;" onclick="shiftCalendarMonth(-1)">▶ السابق</button>
+                    <div style="text-align:center;">
+                        <div class="gold-text" id="calMonthTitle" style="font-size:1.15rem; font-weight:900;">—</div>
+                        <div class="dim" id="calMonthSubtitle" style="font-size:0.78rem;">—</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="chip-btn" onclick="resetCalendarToToday()">اليوم</button>
+                        <button type="button" class="btn-ghost" style="padding:7px 14px;" onclick="shiftCalendarMonth(1)">التالي ◀</button>
+                    </div>
+                </div>
+
+                <div class="cal-weekdays">
+                    <span>السبت</span>
+                    <span>الأحد</span>
+                    <span>الإثنين</span>
+                    <span>الثلاثاء</span>
+                    <span>الأربعاء</span>
+                    <span>الخميس</span>
+                    <span>الجمعة</span>
+                </div>
+                <div id="calendarGrid" class="cal-grid"></div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; font-size:0.78rem;" class="dim">
+                    <span><span class="cal-dot" style="background:#d4a24c;"></span> موسم إيماني / مناسبة</span>
+                    <span><span class="cal-dot" style="background:#10b981;"></span> صيام مستحب (إثنين/خميس/بيض)</span>
+                    <span><span class="cal-dot" style="background:#ef4444;"></span> يوم عيد / تشريق (يحرم صيامه)</span>
+                </div>
+
+                <div id="calendarDayDetail" style="margin-top:14px;"></div>
+            </div>
+        </section>
+
+        <!-- LIVE TV, TADABBUR, VIDEOS & AUDIO TAFSIR PAGE -->
+        <section id="page-media" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">📺 البث المباشر والوسائط القرآنية</h1>
+                <p class="dim">البث الحي لقناتي القرآن والسنة، التلاوات المرئية، الوقفات التدبرية، والتفسير الصوتي</p>
+            </div>
+
+            <div class="panel" style="padding:14px;">
+                <div id="mediaMainTabs" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                    <button type="button" class="btn-ghost btn-gold" data-mtab="live" onclick="openMediaTab('live')">📺 البث المباشر</button>
+                    <button type="button" class="btn-ghost" data-mtab="tadabor" onclick="openMediaTab('tadabor')">✨ وقفات تدبرية</button>
+                    <button type="button" class="btn-ghost" data-mtab="videos" onclick="openMediaTab('videos')">🎥 التلاوات المرئية</button>
+                    <button type="button" class="btn-ghost" data-mtab="audio-tafsir" onclick="openMediaTab('audio-tafsir')">🎧 التفسير الصوتي</button>
+                </div>
+            </div>
+
+            <!-- Live TV -->
+            <div id="mediaPanelLive" class="media-tabpanel">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">📡 البث المباشر لقناة القرآن الكريم وقناة السنة النبوية</h3>
+                    <div id="liveTvButtons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+                    <div id="liveTvStatus" class="dim" style="margin-bottom:10px;">اختر القناة لبدء البث المباشر...</div>
+                    <video id="liveTvVideo" controls playsinline style="width:100%; max-height:62vh; border-radius:16px; background:#000; display:none;"></video>
+                </div>
+            </div>
+
+            <!-- Tadabbur -->
+            <div id="mediaPanelTadabor" class="media-tabpanel" style="display:none;">
+                <div class="panel">
+                    <div class="section-head">
+                        <h3 class="gold-text">✨ وقفات تدبرية (صوت وفيديو)</h3>
+                        <select id="tadaborSurahFilter" class="form-input" style="width:auto; min-width:190px;" onchange="renderTadaborList()">
+                            <option value="all">جميع السور المتاحة</option>
+                        </select>
+                    </div>
+                    <video id="tadaborVideoPlayer" controls playsinline style="width:100%; max-height:55vh; border-radius:16px; background:#000; display:none; margin-bottom:12px;"></video>
+                    <div id="tadaborList" class="media-grid">
+                        <p class="dim">جاري تحميل الوقفات التدبرية...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Recitations -->
+            <div id="mediaPanelVideos" class="media-tabpanel" style="display:none;">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:12px;">🎥 التلاوات المرئية المختارة</h3>
+                    <input type="text" id="videosSearchInput" class="form-input" style="margin-bottom:12px;" placeholder="ابحث باسم القارئ..." oninput="renderVideosList()">
+                    <video id="recitationVideoPlayer" controls playsinline style="width:100%; max-height:58vh; border-radius:16px; background:#000; display:none; margin-bottom:12px;"></video>
+                    <div id="videosList" class="media-grid">
+                        <p class="dim">جاري تحميل التلاوات المرئية...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audio Tafsir -->
+            <div id="mediaPanelAudioTafsir" class="media-tabpanel" style="display:none;">
+                <div class="panel">
+                    <h3 class="gold-text" style="margin-bottom:10px;">🎧 التفسير الصوتي (الخلاصة من تفسير الطبري MP3)</h3>
+                    <input type="text" id="audioTafsirSearch" class="form-input" style="margin-bottom:12px;" placeholder="ابحث باسم السورة..." oninput="renderAudioTafsirList()">
+                    <div id="audioTafsirList" style="display:grid; gap:10px; max-height:520px; overflow-y:auto;">
+                        <p class="dim">جاري تحميل التفسير الصوتي...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- DESIGN STUDIO PAGE («استوديو أنوار الفرقان») -->
+        <section id="page-studio" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">🎨 استوديو أنوار الفرقان</h1>
+                <p class="dim">صمّم بطاقات قرآنية وأذكاراً وأدعية احترافية بشعار «أنوار الفرقان» جاهزة للنشر — 100% مجاناً وداخل جهازك</p>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+                    <a href="#share-good" class="chip-btn" style="text-decoration:none;">💚 معرض الصور الجاهزة (انشر الخير)</a>
+                    <span class="chip-btn">شاركـت: <strong class="anwar-share-count-val gold-text">0</strong> بطاقة</span>
+                </div>
+            </div>
+
+            <div class="studio-layout">
+                <!-- Live Preview Column -->
+                <div class="studio-preview-col panel">
+                    <div class="studio-preview-frame">
+                        <canvas id="studioCanvas" width="1080" height="1080" style="display:none;"></canvas>
+                        <img id="studioPreviewImg" alt="معاينة التصميم المباشرة">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                        <button type="button" class="btn-gold" onclick="AnwarStudio.downloadCurrent()">⬇ تحميل PNG</button>
+                        <button type="button" class="btn-ghost" onclick="AnwarStudio.shareCurrent()">📤 مشاركة مباشرة</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                        <button type="button" class="chip-btn" onclick="AnwarStudio.copyCaption()">📋 نسخ الكابشن والهاشتاجات</button>
+                        <button type="button" class="chip-btn" onclick="AnwarStudio.savePreset()">💾 حفظ هوية صفحتي</button>
+                    </div>
+                    <button type="button" class="chip-btn" style="width:100%;" onclick="AnwarStudio.resetPreset()">↺ استعادة الإعدادات الافتراضية</button>
+                </div>
+
+                <!-- Controls Column -->
+                <div class="studio-controls-col">
+                    <!-- 1. Content Source -->
+                    <div class="panel">
+                        <h2 class="studio-section-title">1. اختر المحتوى</h2>
+                        <div id="studioSourceTabs" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                            <button type="button" class="chip-btn btn-gold" data-src="quran" onclick="AnwarStudio.setSource('quran')">📖 آية قرآنية</button>
+                            <button type="button" class="chip-btn" data-src="azkar" onclick="AnwarStudio.setSource('azkar')">📿 حصن المسلم</button>
+                            <button type="button" class="chip-btn" data-src="daily" onclick="AnwarStudio.setSource('daily')">🌟 المحتوى اليومي</button>
+                            <button type="button" class="chip-btn" data-src="dua" onclick="AnwarStudio.setSource('dua')">🤲 أدعية مصنفة</button>
+                            <button type="button" class="chip-btn" data-src="custom" onclick="AnwarStudio.setSource('custom')">✍️ نص مخصص</button>
+                        </div>
+
+                        <div id="studioSrc_quran">
+                            <div class="studio-row-2" style="margin-bottom:8px;">
+                                <select id="studioSurahSelect" class="form-input" onchange="AnwarStudio.onSurahChange()"></select>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <label class="dim" style="font-size:0.78rem; white-space:nowrap;">من آية</label>
+                                    <input type="number" id="studioAyahFrom" class="form-input" min="1" max="286" value="1" onchange="AnwarStudio.onAyahRangeChange()">
+                                    <label class="dim" style="font-size:0.78rem; white-space:nowrap;">إلى</label>
+                                    <input type="number" id="studioAyahTo" class="form-input" min="1" max="286" value="3" onchange="AnwarStudio.onAyahRangeChange()">
+                                </div>
+                            </div>
+                            <button type="button" class="btn-ghost" style="width:100%; font-size:0.84rem;" onclick="AnwarStudio.generateAyahCarousel()">🎞️ توليد كاروسيل (غلاف + شرائح متتالية لهذه الآيات)</button>
+                        </div>
+
+                        <div id="studioSrc_azkar" style="display:none;">
+                            <div class="studio-row-2" style="margin-bottom:8px;">
+                                <select id="studioAzkarChapterSelect" class="form-input" onchange="AnwarStudio.onAzkarChapterChange()"></select>
+                                <select id="studioAzkarItemSelect" class="form-input" onchange="AnwarStudio.onAzkarItemChange()"></select>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                <button type="button" class="chip-btn" onclick="AnwarStudio.generateAzkarPack('morning', 'studioCarouselBox')">🌅 حزمة أذكار الصباح (صور)</button>
+                                <button type="button" class="chip-btn" onclick="AnwarStudio.generateAzkarPack('evening', 'studioCarouselBox')">🌇 حزمة أذكار المساء (صور)</button>
+                            </div>
+                        </div>
+
+                        <div id="studioSrc_daily" style="display:none;">
+                            <div class="studio-row-2">
+                                <select id="studioDailySelect" class="form-input" onchange="AnwarStudio.onDailyChange()"></select>
+                                <select id="studioDailyKindSelect" class="form-input" onchange="AnwarStudio.onDailyChange()">
+                                    <option value="ayah">آية اليوم</option>
+                                    <option value="hadith">حديث اليوم (صحيح)</option>
+                                    <option value="dua">دعاء اليوم</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="studioSrc_dua" style="display:none;">
+                            <select id="studioDuaSelect" class="form-input" onchange="AnwarStudio.onDuaChange()"></select>
+                        </div>
+
+                        <div id="studioSrc_custom" style="display:none;">
+                            <div style="display:grid; gap:8px;">
+                                <select id="studioCustomType" class="form-input" onchange="AnwarStudio.onCustomInput()">
+                                    <option value="quran">آية قرآنية (بقوسَين ﴿ ﴾ وقفل خط قرآني دقيق)</option>
+                                    <option value="dua">دعاء</option>
+                                    <option value="zikr">ذكر</option>
+                                    <option value="hadith">حديث شريف</option>
+                                    <option value="custom">عبارة / تذكرة إيمانية</option>
+                                </select>
+                                <textarea id="studioCustomText" class="form-input" rows="3" placeholder="اكتب النص هنا..." oninput="AnwarStudio.onCustomInput()"></textarea>
+                                <input type="text" id="studioCustomRef" class="form-input" placeholder="المرجع أو المصدر (مثال: سورة الشرح • الآية 5)" oninput="AnwarStudio.onCustomInput()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Aspect Ratio & Background Theme -->
+                    <div class="panel">
+                        <h2 class="studio-section-title">2. المقاس والخلفية</h2>
+                        <div id="studioRatioBtns" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                            <button type="button" class="chip-btn btn-gold" data-ratio="1:1" onclick="AnwarStudio.setRatio('1:1')">مربع 1:1</button>
+                            <button type="button" class="chip-btn" data-ratio="4:5" onclick="AnwarStudio.setRatio('4:5')">إنستغرام 4:5</button>
+                            <button type="button" class="chip-btn" data-ratio="9:16" onclick="AnwarStudio.setRatio('9:16')">ستوري/واتساب 9:16</button>
+                            <button type="button" class="chip-btn" data-ratio="16:9" onclick="AnwarStudio.setRatio('16:9')">يوتيوب/X 16:9</button>
+                        </div>
+
+                        <div id="studioThemeGrid" class="studio-theme-grid" style="margin-bottom:12px;"></div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                            <label class="btn-ghost" style="padding:7px 14px; font-size:0.82rem; cursor:pointer;">
+                                📁 ارفع صورة خلفية من جهازك
+                                <input type="file" accept="image/*" style="display:none;" onchange="AnwarStudio.handleBgUpload(this)">
+                            </label>
+                            <span class="dim" style="font-size:0.74rem;">الصورة تبقى محلية في جهازك ولا تُرفع لأي خادم.</span>
+                        </div>
+
+                        <div id="studioOverlayDimWrap" style="display:none; margin-top:10px;">
+                            <label class="dim" style="font-size:0.78rem; display:block; margin-bottom:4px;">درجة تعتيم الخلفية (لوضوح الخط):</label>
+                            <input type="range" id="studioOverlayDim" min="0.15" max="0.88" step="0.02" value="0.56" style="width:100%;" oninput="AnwarStudio.updateStyle()">
+                        </div>
+                    </div>
+
+                    <!-- 3. Typography, Frame & Colors -->
+                    <div class="panel">
+                        <h2 class="studio-section-title">3. الخط والإطار والألوان</h2>
+                        <div class="studio-row-2" style="margin-bottom:8px;">
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">الخط العربي</label>
+                                <select id="studioFontSelect" class="form-input" onchange="AnwarStudio.updateStyle()"></select>
+                            </div>
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">الإطار الهندسي</label>
+                                <select id="studioFrameSelect" class="form-input" onchange="AnwarStudio.updateStyle()">
+                                    <option value="double-star">إطار ذهبي مزدوج ونجمة</option>
+                                    <option value="mihrab">قوس محراب إسلامي</option>
+                                    <option value="corner-ornament">زوايا مذهّبة مفتوحة</option>
+                                    <option value="minimal-line">خط ناعم عصري</option>
+                                    <option value="none">بدون إطار</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="studioFontLockNote" class="dim" style="font-size:0.74rem; margin:0 0 10px;"></p>
+
+                        <div class="studio-row-2" style="margin-bottom:10px;">
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">حجم الخط</label>
+                                <input type="range" id="studioFontScale" min="0.7" max="1.4" step="0.05" value="1" style="width:100%;" oninput="AnwarStudio.updateStyle()">
+                            </div>
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">تباعد الأسطر</label>
+                                <input type="range" id="studioLineHeight" min="1.35" max="2.2" step="0.05" value="1.78" style="width:100%;" oninput="AnwarStudio.updateStyle()">
+                            </div>
+                        </div>
+
+                        <div class="studio-row-2" style="margin-bottom:10px;">
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <label class="dim" style="font-size:0.78rem;">لون النص <input type="color" id="studioTextColor" value="#f5efe1" oninput="AnwarStudio.setColorOverride('text', this.value)"></label>
+                                <label class="dim" style="font-size:0.78rem;">لون الزخرفة <input type="color" id="studioAccentColor" value="#d4a24c" oninput="AnwarStudio.setColorOverride('accent', this.value)"></label>
+                            </div>
+                            <select id="studioAlignSelect" class="form-input" onchange="AnwarStudio.updateStyle()">
+                                <option value="center">محاذاة للوسط</option>
+                                <option value="right">محاذاة لليمين</option>
+                            </select>
+                        </div>
+
+                        <div class="studio-check-row">
+                            <label><input type="checkbox" id="studioShowRef" checked onchange="AnwarStudio.updateStyle()"> إظهار المرجع</label>
+                            <label><input type="checkbox" id="studioShowBismillah" onchange="AnwarStudio.updateStyle()"> إظهار البسملة (للقرآن)</label>
+                            <label><input type="checkbox" id="studioShowEnglish" onchange="AnwarStudio.updateStyle()"> إظهار الترجمة الإنجليزية (إن توفرت)</label>
+                        </div>
+                    </div>
+
+                    <!-- 4. Brand Stamp & Signature -->
+                    <div class="panel">
+                        <h2 class="studio-section-title">4. شعار «أنوار الفرقان» والتوقيع</h2>
+                        <div class="studio-row-2" style="margin-bottom:8px;">
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">نمط الشعار</label>
+                                <select id="studioLogoStyle" class="form-input" onchange="AnwarStudio.updateStyle()">
+                                    <option value="badge">شارة دائرية مذهّبة (تليق بكل الخلفيات)</option>
+                                    <option value="pill">شريط توقيع أنيق (الشعار + الاسم)</option>
+                                    <option value="blend">ختم شفاف مدمج (للخلفيات الداكنة)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="dim" style="font-size:0.76rem; display:block; margin-bottom:4px;">موضع الشعار</label>
+                                <select id="studioLogoPos" class="form-input" onchange="AnwarStudio.updateStyle()">
+                                    <option value="bottom">أسفل الوسط</option>
+                                    <option value="top">أعلى الوسط</option>
+                                    <option value="top-right">الزاوية العليا يمين</option>
+                                    <option value="bottom-right">الزاوية السفلى يمين</option>
+                                    <option value="hidden">إخفاء الشعار</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="studio-row-2" style="margin-bottom:8px;">
+                            <input type="text" id="studioSiteLabel" class="form-input" style="direction:ltr; text-align:left;" value="anwar-al-furqan.surge.sh" placeholder="رابط الموقع" oninput="AnwarStudio.updateStyle()">
+                            <input type="text" id="studioHandleLabel" class="form-input" style="direction:ltr; text-align:left;" value="@anwaralfurqan1" placeholder="حساب القناة" oninput="AnwarStudio.updateStyle()">
+                        </div>
+                        <div class="studio-check-row">
+                            <label><input type="checkbox" id="studioShowSignature" checked onchange="AnwarStudio.updateStyle()"> إظهار الرابط ومعرف القناة أسفل البطاقة</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carousel & Azkar Sequential Packs Output -->
+            <div class="panel" id="studioCarouselWrap" style="margin-top:16px;">
+                <h2 class="studio-section-title">🎞️ سلاسل الكاروسيل وحزم الأذكار المتتالية</h2>
+                <div id="studioCarouselBox">
+                    <p class="dim" style="margin:0; font-size:0.86rem;">اختر مدى آيات من تبويب «آية قرآنية» واضغط «توليد كاروسيل»، أو اختر «حزمة أذكار الصباح/المساء» من تبويب «حصن المسلم» ليظهر هنا ألبوم صور جاهز للتحميل المتتالي.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHARE GOOD GALLERY PAGE («كن سبباً في الخير») -->
+        <section id="page-share-good" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">💚 كن سبباً في الخير</h1>
+                <p class="dim">«الدَّالُّ عَلَى الْخَيْرِ كَفَاعِلِهِ» — صور جاهزة للمشاركة الفورية بشعار أنوار الفرقان على واتساب وإنستغرام وفيسبوك وتليجرام</p>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+                    <a href="#studio" class="btn-gold" style="padding:8px 16px; font-size:0.86rem;">🎨 صمّم بطاقتك في الاستوديو</a>
+                    <span class="chip-btn">شاركت من المعرض: <strong class="anwar-share-count-val gold-text">0</strong> بطاقة</span>
+                </div>
+            </div>
+
+            <div id="shareGoodFridayBanner" class="panel" style="display:none; border-color:var(--gold); text-align:center;">
+                <strong class="gold-text">✨ جمعة مباركة! تم تقديم بطاقات يوم الجمعة وسورة الكهف والصلاة على النبي ﷺ في المقدمة.</strong>
+            </div>
+
+            <div class="panel" style="padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <div id="shareGoodCatTabs" style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" class="chip-btn btn-gold" data-sgcat="all" onclick="AnwarStudio.setShareGoodCat('all')">الكل</button>
+                        <button type="button" class="chip-btn" data-sgcat="quran" onclick="AnwarStudio.setShareGoodCat('quran')">📖 آيات قرآنية</button>
+                        <button type="button" class="chip-btn" data-sgcat="hadith" onclick="AnwarStudio.setShareGoodCat('hadith')">📜 أحاديث صحيحة</button>
+                        <button type="button" class="chip-btn" data-sgcat="azkar" onclick="AnwarStudio.setShareGoodCat('azkar')">📿 أذكار</button>
+                        <button type="button" class="chip-btn" data-sgcat="dua" onclick="AnwarStudio.setShareGoodCat('dua')">🤲 أدعية</button>
+                        <button type="button" class="chip-btn" data-sgcat="friday" onclick="AnwarStudio.setShareGoodCat('friday')">🕌 يوم الجمعة</button>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <div id="shareGoodRatioBtns" style="display:flex; gap:6px;">
+                            <button type="button" class="chip-btn btn-gold" data-sgratio="1:1" onclick="AnwarStudio.setShareGoodRatio('1:1')">مربع 1:1</button>
+                            <button type="button" class="chip-btn" data-sgratio="9:16" onclick="AnwarStudio.setShareGoodRatio('9:16')">ستوري 9:16</button>
+                        </div>
+                        <button type="button" class="btn-ghost" style="padding:7px 12px; font-size:0.82rem;" onclick="AnwarStudio.shuffleShareGood()">🎲 عرض مجموعة أخرى</button>
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border-color);">
+                    <button type="button" class="chip-btn" onclick="AnwarStudio.generateAzkarPack('morning', 'shareGoodPackBox')">🌅 حزمة أذكار الصباح الجاهزة</button>
+                    <button type="button" class="chip-btn" onclick="AnwarStudio.generateAzkarPack('evening', 'shareGoodPackBox')">🌇 حزمة أذكار المساء الجاهزة</button>
+                </div>
+            </div>
+
+            <div id="shareGoodGrid" class="sg-grid"></div>
+            <div id="shareGoodPackBox" class="panel" style="margin-top:16px;">
+                <p class="dim" style="margin:0; font-size:0.84rem; text-align:center;">اضغط «حزمة أذكار الصباح الجاهزة» أو «أذكار المساء» بالأعلى لتوليد ألبوم صور متتالي جاهز للنشر في جروبات واتساب وتليجرام.</p>
+            </div>
+        </section>
+
+
+        <!-- MULTI-TAFSIR COMPARISON HUB («مقارنة التفاسير») -->
+        <section id="page-tafsir-compare" class="page">
+            <div class="hero-section">
+                <h1 class="gold-text">⚖️ مقارنة التفاسير الموثقة</h1>
+                <p class="dim">اختر أي آية وشاهد تفسيرها من الطبري وابن كثير والقرطبي والسعدي والبغوي والمختصر والتحرير والتنوير والميسر والجلالين والإعراب جنباً إلى جنب — مع تحليل أوجه الاتفاق والفروق المنهجية.</p>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="panel" style="padding:16px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+                    <select id="tcSurahSelect" class="form-input" style="flex:1; min-width:190px;" onchange="TafsirCompare.onSurahChange()"></select>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <button type="button" class="btn-ghost" style="padding:8px 12px;" onclick="TafsirCompare.stepAyah(-1)" title="الآية السابقة">→</button>
+                        <label class="dim" style="font-size:0.8rem; white-space:nowrap;">آية</label>
+                        <input type="number" id="tcAyahInput" class="form-input" style="width:84px; text-align:center;" min="1" max="286" value="1" onchange="TafsirCompare.onAyahChange()">
+                        <button type="button" class="btn-ghost" style="padding:8px 12px;" onclick="TafsirCompare.stepAyah(1)" title="الآية التالية">←</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:10px;">
+                    <div class="dim" style="font-size:0.78rem; margin-bottom:6px;">مجموعات مقارنة سريعة:</div>
+                    <div id="tcPresetBtns" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                </div>
+
+                <div>
+                    <div class="dim" style="font-size:0.78rem; margin-bottom:6px;">اختر المصادر الموثوقة للمقارنة (اضغط لتفعيل أو إخفاء أي تفسير):</div>
+                    <div id="tcSourceChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                </div>
+            </div>
+
+            <!-- Selected Ayah Display -->
+            <div class="panel" id="tcAyahTextBox" style="padding:18px; border-color:rgba(212,162,76,0.38);"></div>
+
+            <!-- Transparent Agreement & Differences Analyzer -->
+            <div class="panel" id="tcAnalysisBox" style="padding:16px;"></div>
+
+            <!-- Side-by-Side Tafsirs Grid -->
+            <div id="tcCardsGrid" class="tc-cards-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- Persistent Global Audio Mini-Player -->
+    <div id="globalMiniPlayer" class="global-mini-player" style="display:none;">
+        <div class="mini-player-top">
+            <div style="min-width:0; flex:1;">
+                <div id="miniPlayerTitle" class="gold-text" style="font-weight:800; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">—</div>
+                <div id="miniPlayerSub" class="dim" style="font-size:0.72rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">—</div>
+            </div>
+            <div class="mini-player-controls">
+                <button type="button" class="chip-btn" onclick="skipGlobalAudio(-10)" title="رجوع 10 ثوانٍ">-10ث</button>
+                <button type="button" class="btn-gold" id="miniPlayerToggleBtn" onclick="toggleGlobalAudio()" style="padding:6px 12px; font-size:0.9rem;">⏸</button>
+                <button type="button" class="chip-btn" onclick="skipGlobalAudio(10)" title="تقديم 10 ثوانٍ">+10ث</button>
+                <button type="button" class="chip-btn" onclick="stopGlobalAudio()" title="إغلاق المشغل">✕</button>
+            </div>
+        </div>
+        <div class="mini-player-seek">
+            <span id="miniPlayerCur">0:00</span>
+            <input type="range" id="miniPlayerRange" min="0" max="100" value="0" oninput="seekGlobalAudio(this.value)">
+            <span id="miniPlayerDur">0:00</span>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="botNav"></nav>
+
+    <!-- MODALS -->
+    <!-- Quran Search Modal -->
+    <div id="searchModal" class="modal-overlay" onclick="if(event.target===this) closeModal('searchModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="gold-text">🔍 الباحث القرآني</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('searchModal')">✕</button>
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <input type="text" id="quranSearchQuery" class="form-input" style="flex:1;" placeholder="اكتب كلمة أو آية للبحث في القرآن الكريم..." onkeydown="if(event.key==='Enter') runQuranSearch()">
+                <button type="button" class="btn-gold" onclick="runQuranSearch()">بحث</button>
+            </div>
+            <div id="quranSearchResults" style="max-height:55vh; overflow-y:auto; display:grid; gap:10px;">
+                <p class="dim" style="text-align:center;">ابحث عن أي كلمة في القرآن الكريم (مثل: الصبر، الرحمة، الجنة، الله لا إله إلا هو).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div id="habitModal" class="modal-overlay" onclick="if(event.target===this) closeModal('habitModal')">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-header">
+                <h3 class="gold-text">➕ إضافة عادة جديدة</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('habitModal')">✕</button>
+            </div>
+            <div style="display:grid; gap:12px;">
+                <div>
+                    <label class="dim">الأيقونة (إيموجي):</label>
+                    <input type="text" id="newHabitIcon" class="form-input" value="🌟" maxlength="4">
+                </div>
+                <div>
+                    <label class="dim">اسم العادة أو العبادة:</label>
+                    <input type="text" id="newHabitName" class="form-input" placeholder="مثال: قيام الليل / صدقة يومية / السنن الرواتب">
+                </div>
+                <button type="button" class="btn-gold" onclick="submitNewHabit()">إضافة العادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location / Interactive World Map Modal -->
+    <div id="locationModal" class="modal-overlay" onclick="if(event.target===this) closeModal('locationModal')">
+        <div class="modal-box" style="max-width:740px; width:95vw;">
+            <div class="modal-header">
+                <h3 class="gold-text">🌍 تحديد الموقع وخريطة العالم</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('locationModal')">✕</button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <button type="button" class="btn-gold" style="flex:1; min-width:170px;" onclick="detectUserLocation()">📡 تحديد موقعي بالـ GPS</button>
+                <button type="button" class="btn-ghost" style="flex:1; min-width:150px;" onclick="autoDetectLocationByIp(true)">🌐 كشف تلقائي بالشبكة</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input type="text" id="locationSearchInput" class="form-input" style="flex:1;" placeholder="🔍 ابحث عن أي مدينة أو قرية أو دولة في العالم (مثل: المنصورة، لندن، جاكرتا)..." oninput="filterPresetCities(this.value)" onkeydown="if(event.key==='Enter') searchGlobalLocations()">
+                <button type="button" class="btn-gold" style="padding:8px 14px; font-size:0.86rem;" onclick="searchGlobalLocations()">بحث</button>
+            </div>
+            <div id="locationSearchResults" class="loc-search-results" style="display:none;"></div>
+
+            <p class="dim" style="font-size:0.78rem; margin:4px 0 6px;">🗺️ اضغط أو اسحب الدبوس على أي نقطة في خريطة العالم لاختيار موقعك الدقيق:</p>
+            <div id="worldLocationMap" class="world-map-box"></div>
+
+            <div id="locationPreviewBar" class="loc-preview-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <div>
+                        <div class="gold-text" id="locPreviewName" style="font-weight:800; font-size:0.98rem;">📍 القاهرة، مصر</div>
+                        <div class="dim" id="locPreviewCoords" style="font-size:0.76rem; margin-top:2px;">الإحداثيات: 30.0444, 31.2357 • 🧭 القبلة: 136°</div>
+                    </div>
+                    <select id="locationMethodSelect" class="form-input" style="width:auto; min-width:210px; font-size:0.78rem; padding:6px 10px;" onchange="onLocationMethodChange(this.value)"></select>
+                </div>
+                <button type="button" class="btn-gold" style="width:100%;" onclick="confirmPendingLocation()">✅ اعتماد هذا الموقع وتحديث المواقيت والقبلة</button>
+            </div>
+            <p class="dim" id="locationStatusMsg" style="font-size:0.78rem; margin:6px 0 8px; min-height:1.1em;"></p>
+
+            <p class="dim" style="margin:6px 0 6px; font-size:0.82rem;">⚡ مدن سريعة (اضغط للانتقال على الخريطة أو الاعتماد):</p>
+            <div id="cityPresetsList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:8px; max-height:180px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- Ayah of the Day Modal -->
+    <div id="ayahDayModal" class="modal-overlay" onclick="if(event.target===this) closeModal('ayahDayModal')">
+        <div class="modal-box" style="max-width:520px; text-align:center;">
+            <div class="modal-header">
+                <h3 class="gold-text">✨ آية اليوم وتدبرها</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('ayahDayModal')">✕</button>
+            </div>
+            <div id="ayahDayContent"></div>
+        </div>
+    </div>
+
+    <!-- Qibla Compass Modal -->
+    <div id="qiblaModal" class="modal-overlay" onclick="if(event.target===this) closeModal('qiblaModal')">
+        <div class="modal-box" style="max-width:440px; text-align:center;">
+            <div class="modal-header">
+                <h3 class="gold-text">🧭 بوصلة اتجاه القبلة</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('qiblaModal')">✕</button>
+            </div>
+            <p class="dim" id="qiblaCityInfo" style="margin-bottom:12px;">—</p>
+            <div class="compass-wrap">
+                <div class="compass-dial" id="compassDial">
+                    <span class="compass-dir compass-n">ش</span>
+                    <span class="compass-dir compass-s">ج</span>
+                    <span class="compass-dir compass-e">ق</span>
+                    <span class="compass-dir compass-w">غ</span>
+                    <div class="qibla-needle" id="qiblaNeedle">
+                        <div class="needle-tip">🕋</div>
+                    </div>
+                    <div class="compass-center"></div>
+                </div>
+            </div>
+            <div style="margin-top:14px;">
+                <div class="gold-text" id="qiblaAngleBig" style="font-size:1.6rem; font-weight:900;">136°</div>
+                <p class="dim" id="qiblaDistanceInfo" style="margin:4px 0 12px;">—</p>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                    <button type="button" class="btn-gold" onclick="enableCompassSensor()" id="compassSensorBtn">📱 تفعيل حساس البوصلة الحي</button>
+                    <button type="button" class="btn-ghost" onclick="closeModal('qiblaModal'); openLocationModal()">📍 تغيير الموقع</button>
+                </div>
+                <p class="dim" id="compassStatusMsg" style="font-size:0.76rem; margin-top:8px;">الزاوية مقاسة مع عقارب الساعة من الشمال الجغرافي.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ayah Card Image Preview Modal -->
+    <div id="ayahCardModal" class="modal-overlay" onclick="if(event.target===this) closeModal('ayahCardModal')">
+        <div class="modal-box" style="max-width:520px; text-align:center;">
+            <div class="modal-header">
+                <h3 class="gold-text">🖼️ بطاقة الآية للمشاركة</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('ayahCardModal')">✕</button>
+            </div>
+            <canvas id="ayahCardCanvas" width="1080" height="1080" style="display:none;"></canvas>
+            <img id="ayahCardPreview" alt="معاينة بطاقة الآية" style="width:100%; max-width:380px; border-radius:18px; border:1px solid var(--gold-dim); margin:0 auto 14px; display:block;">
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a id="ayahCardDownload" download="ayah-anwar-alfurqan.png" class="btn-gold">⬇ تحميل الصورة PNG</a>
+                <button type="button" class="btn-ghost" onclick="shareAyahCardImage()">📤 مشاركة الصورة</button>
+                <button type="button" class="chip-btn" onclick="window.AnwarStudio && AnwarStudio.openQuickPayloadInStudio()">🎨 تعديل كامل في الاستوديو</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profiles & Progress Persistence Modal -->
+    <div id="profileModal" class="modal-overlay" onclick="if(event.target===this) closeModal('profileModal')">
+        <div class="modal-box" style="max-width:600px; max-height:88vh; overflow-y:auto;">
+            <div class="modal-header">
+                <h3 class="gold-text">👤 حسابات الأشخاص ومتابعة التطور</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('profileModal')">✕</button>
+            </div>
+
+            <!-- Current User Progress Summary -->
+            <div id="profileCurrentSummary" style="background:rgba(212,162,76,0.08); border:1px solid var(--border-color); border-radius:16px; padding:14px; margin-bottom:16px;"></div>
+
+            <!-- PIN Check Prompt (hidden unless switching to PIN-locked profile) -->
+            <div id="profilePinBox" style="display:none; background:rgba(16,185,129,0.08); border:1px solid var(--gold-dim); border-radius:14px; padding:12px; margin-bottom:14px;">
+                <p id="profilePinLabel" class="gold-text" style="margin:0 0 8px; font-weight:700;">أدخل الرمز السري (PIN) للدخول:</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="password" id="profilePinVerifyInput" class="form-input" style="flex:1; min-width:140px;" maxlength="12" placeholder="الرمز السري..." onkeydown="if(event.key==='Enter') confirmProfilePinSwitch()">
+                    <button type="button" class="btn-gold" onclick="confirmProfilePinSwitch()">دخول</button>
+                    <button type="button" class="btn-ghost" onclick="cancelProfilePinSwitch()">إلغاء</button>
+                </div>
+                <p id="profilePinError" style="display:none; color:#ef4444; font-size:0.82rem; margin:6px 0 0;"></p>
+            </div>
+
+            <!-- Profiles List -->
+            <div style="margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <strong class="gold-text">👥 الأشخاص المسجلون على هذا الجهاز</strong>
+                    <button type="button" class="chip-btn" onclick="toggleAddProfileForm()">➕ إضافة شخص جديد</button>
+                </div>
+                <div id="addProfileForm" style="display:none; background:rgba(128,128,128,0.06); border:1px solid var(--border-color); border-radius:14px; padding:12px; margin-bottom:12px;">
+                    <div style="display:grid; gap:10px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <select id="newProfileAvatar" class="form-input" style="width:76px; text-align:center;">
+                                <option value="🌙">🌙</option>
+                                <option value="📖">📖</option>
+                                <option value="🕌">🕌</option>
+                                <option value="🌿">🌿</option>
+                                <option value="⭐">⭐</option>
+                                <option value="🤲">🤲</option>
+                            </select>
+                            <input type="text" id="newProfileName" class="form-input" style="flex:1; min-width:170px;" maxlength="32" placeholder="اسم الشخص (مثال: أحمد، فاطمة...)" onkeydown="if(event.key==='Enter') createUserProfile()">
+                        </div>
+                        <input type="password" id="newProfilePin" class="form-input" maxlength="12" placeholder="رمز سري اختياري لحماية الحساب (اتركه فارغاً لعدم القفل)">
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn-gold" onclick="createUserProfile()">إنشاء وبدء المتابعة</button>
+                            <button type="button" class="btn-ghost" onclick="toggleAddProfileForm(false)">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="profilesList" style="display:grid; gap:10px;"></div>
+            </div>
+
+            <!-- Cloud Sync, Background Push & Offline Manager -->
+            <div style="background:rgba(212,162,76,0.08); border:1px solid var(--border-color); border-radius:16px; padding:14px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <strong class="gold-text">☁️ المزامنة السحابية اللحظية (Firebase)</strong>
+                    <button type="button" class="chip-btn" onclick="openCloudSetupModal()">⚙️ إعداد المفاتيح والـ R2</button>
+                </div>
+                <div id="cloudAccountCard"></div>
+                <p id="cloudAuthStatusMsg" class="dim" style="font-size:0.78rem; margin:6px 0 10px; min-height:1em;"></p>
+
+                <div style="border-top:1px solid var(--border-color); padding-top:10px; margin-top:6px; display:grid; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span id="webPushStatusLabel" class="dim" style="font-size:0.8rem;">🔕 إشعارات الخلفية عند إغلاق الموقع: غير مفعّلة</span>
+                        <button type="button" class="chip-btn" onclick="CloudSync.enableWebPush()">🔔 تفعيل إشعارات الخلفية</button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span id="offlineStatusSummary" class="dim" style="font-size:0.8rem;">جاري فحص حزم الأوفلاين...</span>
+                        <button type="button" class="chip-btn" onclick="installOfflineBundle()">📥 تثبيت القرآن أوفلاين 100%</button>
+                    </div>
+                    <p id="offlineInstallStatus" class="dim" style="font-size:0.76rem; margin:0;"></p>
+                </div>
+            </div>
+
+            <!-- Cross-device Follow-up & Backup -->
+            <div style="background:rgba(128,128,128,0.06); border:1px solid var(--border-color); border-radius:16px; padding:14px;">
+                <strong class="gold-text" style="display:block; margin-bottom:6px;">🔄 المتابعة من جهاز آخر والنسخ الاحتياطي</strong>
+                <p class="dim" style="font-size:0.82rem; margin:0 0 10px;">احفظ تطورك في رابط متابعة أو ملف نسخة احتياطية لتستكمل منه على أي هاتف أو متصفح آخر:</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <button type="button" class="btn-gold" style="padding:8px 14px; font-size:0.85rem;" onclick="copyProfileSyncLink()">🔗 نسخ رابط المتابعة</button>
+                    <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:0.85rem;" onclick="copyProfileSyncCode()">📋 نسخ كود الاستكمال</button>
+                    <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:0.85rem;" onclick="exportProfileBackup()">⬇ تحميل ملف التطور (.json)</button>
+                    <label class="btn-ghost" style="padding:8px 14px; font-size:0.85rem; cursor:pointer; margin:0;">
+                        ⬆ استيراد ملف التطور
+                        <input type="file" id="profileBackupFileInput" accept=".json,application/json" style="display:none;" onchange="importProfileBackupFile(this)">
+                    </label>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="text" id="syncCodeInput" class="form-input" style="flex:1; min-width:180px; font-size:0.82rem;" placeholder="أو الصق كود/رابط المتابعة هنا للاستكمال..." onkeydown="if(event.key==='Enter') importSyncInput()">
+                    <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:0.85rem;" onclick="importSyncInput()">استكمال التقدم</button>
+                </div>
+                <p id="profileSyncStatus" class="dim" style="font-size:0.8rem; margin:8px 0 0; min-height:1.1em;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cloud / Offline / Books CDN Setup Modal -->
+    <div id="cloudSetupModal" class="modal-overlay" onclick="if(event.target===this) closeModal('cloudSetupModal')">
+        <div class="modal-box" style="max-width:620px; width:94vw;">
+            <div class="modal-header">
+                <h3 class="gold-text">☁️ الأوفلاين والسحابة (Firebase &amp; استضافة الكتب)</h3>
+                <button type="button" class="btn-ghost" onclick="closeModal('cloudSetupModal')">✕</button>
+            </div>
+
+            <div style="display:grid; gap:14px;">
+                <!-- Offline Section -->
+                <div style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.35); border-radius:14px; padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:#4ade80;">📶 العمل الكامل بدون إنترنت (مُدمج محلياً)</strong>
+                        <span class="chip-btn" id="offlineHeaderBadge">جاري الفحص...</span>
+                    </div>
+                    <p class="dim" style="font-size:0.8rem; margin:6px 0 10px;">يتضمن القرآن الكريم كاملاً (6,236 آية بالرسم العثماني)، التفسير الميسر، تفسير الجلالين، وأذكار حصن المسلم (133 باباً) للعمل أوفلاين في القارئ والبحث والحفظ والاختبار.</p>
+                    <button type="button" class="btn-gold" style="width:100%;" onclick="installOfflineBundle()">📥 تحميل وتثبيت كافة البيانات أوفلاين الآن</button>
+                </div>
+
+                <!-- Firebase Config Section -->
+                <div style="background:rgba(212,162,76,0.07); border:1px solid var(--border-color); border-radius:14px; padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                        <strong class="gold-text">🔥 ربط مشروع Firebase (حسابات + مزامنة + إشعارات الخلفية)</strong>
+                        <span class="chip-btn" id="cloudHeaderBadge">غير متصل</span>
+                    </div>
+                    <label class="dim" style="font-size:0.78rem; display:block; margin-bottom:4px;">الصق كائن إعدادات الويب (Firebase Config JSON من Project Settings):</label>
+                    <textarea id="cloudFirebaseJsonInput" class="form-input" rows="5" style="direction:ltr; text-align:left; font-family:monospace; font-size:0.76rem;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+                    <label class="dim" style="font-size:0.78rem; display:block; margin:8px 0 4px;">مفتاح Web Push Certificate (VAPID Key من Cloud Messaging — اختياري لإشعارات الخلفية):</label>
+                    <input type="text" id="cloudVapidKeyInput" class="form-input" style="direction:ltr; text-align:left; font-family:monospace; font-size:0.78rem;" placeholder="BEl62iUYg...">
+                </div>
+
+                <!-- Books CDN Section (GitHub Pages / Cloudflare R2) -->
+                <div style="background:rgba(56,189,248,0.07); border:1px solid var(--border-color); border-radius:14px; padding:12px;">
+                    <strong class="gold-text" style="display:block; margin-bottom:4px;">⚡ ربط استضافة الكتب السريعة (GitHub Pages / Cloudflare R2)</strong>
+                    <p id="r2CdnStatusLabel" class="dim" style="font-size:0.78rem; margin:0 0 8px;">يعرض مصحف الشمرلي، ابن كثير، الطبري (12 مجلداً)، الكتب الستة، وحصن المسلم بسرعة CDN.</p>
+                    <input type="url" id="cloudR2UrlInput" class="form-input" style="direction:ltr; text-align:left; font-size:0.82rem;" placeholder="https://hozaelsayed-jpg.github.io/anwar-books">
+                    <p class="dim" style="font-size:0.74rem; margin:6px 0 0;">أسماء الملفات المطلوبة: <code>shammarli.pdf</code>، <code>ibn-kathir.pdf</code>، <code>tabari/tabari-01.pdf..12.pdf</code>، <code>hisn-muslim.pdf</code>، <code>hadith/bukhari.pdf..ibnmajah.pdf</code>.</p>
+                </div>
+
+                <button type="button" class="btn-gold" style="width:100%;" onclick="saveCloudConfigFromUI()">💾 حفظ وتفعيل إعدادات السحابة والـ R2</button>
+                <p id="cloudSetupSaveMsg" class="dim" style="font-size:0.8rem; margin:0; text-align:center; min-height:1.1em;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+    <script src="assets/js/cloud-config.js?v=36"></script>
+    <script src="assets/js/data.js?v=36"></script>
+    <script src="assets/js/cloud-sync.js?v=36"></script>
+    <script src="assets/js/app.js?v=36"></script>
+    <script src="assets/js/prayer-map.js?v=36"></script>
+    <script src="assets/js/quran-reader.js?v=36"></script>
+    <script src="assets/js/pdf-library.js?v=36"></script>
+    <script src="assets/js/azkar-worship.js?v=36"></script>
+    <script src="assets/js/learning-media.js?v=36"></script>
+    <script src="assets/js/profiles-calendar.js?v=36"></script>
+    <script src="assets/js/studio-share.js?v=36"></script>
+    <script src="assets/js/tafsir-compare.js?v=36"></script>
+</body>
+</html>

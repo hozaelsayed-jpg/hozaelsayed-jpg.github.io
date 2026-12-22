@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hozaelsayed-jpg.github.io/sitemap.xml

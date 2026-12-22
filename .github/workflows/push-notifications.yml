@@ -1,0 +1,20 @@
+name: Anwar Al-Furqan Scheduled Background Push
+
+on:
+  schedule:
+    # Runs every 10 minutes to dispatch due Adhan & Morning/Evening Azkar FCM alerts
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  send-push-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Dispatch due FCM prayer & azkar alerts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/send-push-alerts.mjs
