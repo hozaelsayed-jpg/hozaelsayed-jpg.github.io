@@ -273,9 +273,9 @@ async function initSaudiMushafViewer() {
     if (controlsBar) controlsBar.style.display = 'flex';
 
     const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
-    const pdfLoadUrl = isLocalHost
-        ? (url || meta.r2Url)
-        : ((meta.r2Url && meta.embedUrl) ? meta.r2Url : (url || meta.r2Url));
+    const isSurgeHost = /(^|\.)surge\.sh$/i.test(location.hostname);
+    const preferR2 = !isLocalHost && Boolean(meta.r2Url) && (Boolean(meta.embedUrl) || !isSurgeHost);
+    const pdfLoadUrl = preferR2 ? meta.r2Url : (url || meta.r2Url);
 
     if (!pdfLoadUrl || (!isLocalHost && meta.embedUrl && !meta.r2Url)) {
         activateFallback();
@@ -303,12 +303,25 @@ async function initSaudiMushafViewer() {
 
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+    const applyLoadedDoc = (doc, resolvedUrl) => {
+        State.pdfDocs[docKey] = doc;
+        // If user switched tabs/volumes while loading, only render if still on same docKey
+        if (getActivePdfMeta().docKey !== docKey) return;
+        if (resolvedUrl) setDownloadButtonLink(dlEl, resolvedUrl, downloadName);
+        State.pdfTotalPages = doc.numPages;
+        State.pdfPageOffset = book.hasSurahJump ? (doc.numPages >= 640 ? 3 : Math.max(0, doc.numPages - 604)) : 0;
+        State.pdfPage = Math.max(1, Math.min(State.pdfTotalPages, State.pdfPage));
+        const inp = document.getElementById('saudiPageInput');
+        if (inp) inp.max = State.pdfTotalPages;
+        renderPdfPage(State.pdfPage);
+    };
+
     try {
         if (fallbackFrame) fallbackFrame.style.display = 'none';
         if (canvas) canvas.style.display = 'none';
         if (msg) {
             msg.style.display = 'block';
-            msg.textContent = (meta.r2Url && !isLocalHost) ? `⚡ جاري التحميل السريع من خادم الكتب: ${title}...` : `جاري تحميل ${title}...`;
+            msg.textContent = (pdfLoadUrl === meta.r2Url && !isLocalHost) ? `⚡ جاري التحميل السريع من خادم الكتب: ${title}...` : `جاري تحميل ${title}...`;
         }
         const loadingTask = window.pdfjsLib.getDocument({
             url: pdfLoadUrl,
@@ -316,17 +329,27 @@ async function initSaudiMushafViewer() {
             disableStream: false
         });
         const doc = await loadingTask.promise;
-        State.pdfDocs[docKey] = doc;
-        // If user switched tabs/volumes while loading, only render if still on same docKey
-        if (getActivePdfMeta().docKey !== docKey) return;
-        State.pdfTotalPages = doc.numPages;
-        State.pdfPageOffset = book.hasSurahJump ? (doc.numPages >= 640 ? 3 : Math.max(0, doc.numPages - 604)) : 0;
-        State.pdfPage = Math.max(1, Math.min(State.pdfTotalPages, State.pdfPage));
-        const inp = document.getElementById('saudiPageInput');
-        if (inp) inp.max = State.pdfTotalPages;
-        renderPdfPage(State.pdfPage);
+        applyLoadedDoc(doc, pdfLoadUrl);
     } catch {
         if (getActivePdfMeta().docKey !== docKey) return;
+        if (meta.r2Url && pdfLoadUrl !== meta.r2Url) {
+            try {
+                if (msg) {
+                    msg.style.display = 'block';
+                    msg.textContent = `⚡ جاري التحميل من خادم الكتب: ${title}...`;
+                }
+                const retryTask = window.pdfjsLib.getDocument({
+                    url: meta.r2Url,
+                    disableAutoFetch: true,
+                    disableStream: false
+                });
+                const retryDoc = await retryTask.promise;
+                applyLoadedDoc(retryDoc, meta.r2Url);
+                return;
+            } catch {
+                if (getActivePdfMeta().docKey !== docKey) return;
+            }
+        }
         activateFallback();
     }
 }
