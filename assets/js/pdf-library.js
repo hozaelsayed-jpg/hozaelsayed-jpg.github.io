@@ -1,6 +1,15 @@
-/* Anwar Al-Furqan — Unified PDF.js Library Viewer (Mushafs, Tafsirs, Hadith Books) */
+/* Anwar Al-Furqan — Unified PDF.js Library Viewer (Mushafs, Tafsirs, Hadith Books)
+ * Upgraded with ALL top Shammarli Google Play app features:
+ *  - Reading color modes (Normal / Sepia / Dark Night / Muted)
+ *  - Auto-Scroll hands-free reading with adjustable speed (1x..5x)
+ *  - Wake Lock API (Keep Screen On)
+ *  - 2-page facing Spread view with center spine shadow + Right/Left badges
+ *  - Fit-to-Width & Fullscreen & PC keyboard shortcuts
+ *  - Multiple named PDF bookmarks per book
+ *  - Verified Shammarli 522-page Surah/Juz/Hizb/15-Sajdah/4-Saktat index
+ *  - Split "صفحة وكتاب" view (PDF side-by-side with Audio + Tafsir + Sajdat)
+ */
 
-/* ---------- Interactive PDF.js Viewer (Mushafs & Tafsirs) ---------- */
 const PDF_BOOKS = {
     saudi: {
         category: 'mushaf',
@@ -9,6 +18,7 @@ const PDF_BOOKS = {
         subtitle: 'طبعة مجمع الملك فهد لطباعة المصحف الشريف (برواية حفص — 640 صفحة) داخل عارض PDF التفاعلي',
         downloadName: 'مصحف_المدينة_المنورة_السعودي.pdf',
         hasSurahJump: true,
+        indexType: 'saudi',
         offset: 3
     },
     shammarli: {
@@ -16,10 +26,11 @@ const PDF_BOOKS = {
         url: 'assets/books/shammarli.pdf',
         embedUrl: 'https://archive.org/embed/hdd_20210401_20210401',
         remoteDownloadUrl: 'https://archive.org/download/hdd_20210401_20210401/%D9%83%D8%AA%D8%A7%D8%A8%20%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D9%85%D8%B1%D9%84%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B5%D8%AF%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A7%D9%88%D9%84.%20HDD.pdf',
-        title: '📖 المصحف — طبعة الشمرلي',
-        subtitle: 'المصحف الشريف طبعة الشمرلي (522 صفحة) داخل عارض PDF التفاعلي',
+        title: '📖 المصحف — طبعة الشمرلي المصرية',
+        subtitle: 'المصحف الشريف طبعة الشمرلي (522 صفحة) مع فهرس السور والأجزاء والسجدات ووضع صفحتين والتمرير التلقائي',
         downloadName: 'المصحف_الشريف_طبعة_الشمرلي.pdf',
-        hasSurahJump: false,
+        hasSurahJump: true,
+        indexType: 'shammarli',
         offset: 0
     },
     jalalayn: {
@@ -83,6 +94,401 @@ PDF_BOOKS['hisn-muslim'] = {
     offset: 0
 };
 
+/* ---------- Pro PDF Reader Runtime State ---------- */
+let _shammarliIndexPromise = null;
+let _shammarliIndex = null;
+let _pdfAutoScrollRaf = null;
+let _pdfAutoScrollLastTs = 0;
+let _pdfAutoScrollRunning = false;
+let _pdfWakeLockSentinel = null;
+let _pdfWakeLockWanted = localStorage.getItem('anwar_pdfWakeLock') === 'true';
+let _pdfReadingMode = localStorage.getItem('anwar_pdfReadingMode') || 'normal';
+let _pdfSpreadMode = localStorage.getItem('anwar_pdfSpreadMode') === 'true';
+let _pdfSplitMode = localStorage.getItem('anwar_pdfSplitMode') === 'true';
+let _pdfAutoScrollSpeed = parseInt(localStorage.getItem('anwar_pdfScrollSpeed') || '2', 10) || 2;
+let _pdfCompanionTab = 'audio';
+let _pdfLastRightPageRendered = 0;
+let _pdfJalalaynCache = null;
+let _pdfMuyassarCache = null;
+
+const PDF_SCROLL_PX_PER_SEC = { 1: 12, 2: 24, 3: 40, 4: 60, 5: 88 };
+
+async function ensureShammarliIndexLoaded() {
+    if (_shammarliIndex) return _shammarliIndex;
+    if (!_shammarliIndexPromise) {
+        _shammarliIndexPromise = fetch('assets/data/shammarli-index.json')
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => { _shammarliIndex = data; return data; })
+            .catch(() => null);
+    }
+    return _shammarliIndexPromise;
+}
+
+function getSurahAndJuzForPdfPage(meta, pdfPage) {
+    if (meta.bookId === 'shammarli' && _shammarliIndex && Array.isArray(_shammarliIndex.surahs)) {
+        const sArr = _shammarliIndex.surahs;
+        let surah = sArr[0];
+        for (let i = 0; i < sArr.length; i++) {
+            if (sArr[i].page <= pdfPage) surah = sArr[i];
+            else break;
+        }
+        let juz = _shammarliIndex.juzs?.[0] || null;
+        for (let i = 0; i < (_shammarliIndex.juzs || []).length; i++) {
+            if (_shammarliIndex.juzs[i].page <= pdfPage) juz = _shammarliIndex.juzs[i];
+            else break;
+        }
+        return { surah, juz };
+    }
+    if (meta.bookId === 'saudi' && typeof ANWAR_DATA !== 'undefined') {
+        const mushafPage = Math.max(1, pdfPage - (State.pdfPageOffset || 0));
+        let surah = ANWAR_DATA.surahs[0];
+        for (let i = 0; i < ANWAR_DATA.surahs.length; i++) {
+            if (ANWAR_DATA.surahs[i].page <= mushafPage) surah = ANWAR_DATA.surahs[i];
+            else break;
+        }
+        let juz = ANWAR_DATA.juzList[0];
+        for (let i = 0; i < ANWAR_DATA.juzList.length; i++) {
+            if (ANWAR_DATA.juzList[i].page <= mushafPage) juz = ANWAR_DATA.juzList[i];
+            else break;
+        }
+        return { surah, juz };
+    }
+    return { surah: null, juz: null };
+}
+
+function getPdfBookmarks() {
+    try {
+        const raw = localStorage.getItem('anwar_pdfBookmarks');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+    } catch {
+        return [];
+    }
+}
+
+function savePdfBookmarks(arr) {
+    localStorage.setItem('anwar_pdfBookmarks', JSON.stringify(arr));
+}
+
+function renderPdfBookmarksUI() {
+    const meta = getActivePdfMeta();
+    const all = getPdfBookmarks();
+    const list = all.filter(b => b.bookId === meta.bookId && (!meta.vol || b.vol === meta.vol));
+    const cnt = document.getElementById('pdfBmCount');
+    if (cnt) cnt.textContent = String(list.length);
+    const box = document.getElementById('pdfBookmarksList');
+    if (!box) return;
+    if (!list.length) {
+        box.innerHTML = `<span class="dim" style="font-size:0.8rem;">لا توجد علامات محفوظة لهذا الكتاب بعد.</span>`;
+        return;
+    }
+    box.innerHTML = list.map((bm, idx) => `
+        <div class="pdf-bm-chip">
+            <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" onclick="renderPdfPage(${bm.page})">
+                🔖 ${escapeHtml(bm.label)} — ص ${bm.page}
+            </button>
+            <button type="button" class="btn-ghost" style="padding:4px 7px; font-size:0.74rem; color:var(--error);" onclick="pdfDeleteBookmark(${bm.ts})" title="حذف العلامة">✕</button>
+        </div>
+    `).join('');
+}
+
+function pdfToggleBookmarksPanel() {
+    const p = document.getElementById('pdfBookmarksPanel');
+    const b = document.getElementById('pdfBookmarksToggleBtn');
+    if (!p) return;
+    const open = p.style.display === 'none';
+    p.style.display = open ? 'block' : 'none';
+    if (b) b.classList.toggle('btn-gold', open);
+    if (open) renderPdfBookmarksUI();
+}
+
+function pdfAddBookmark() {
+    const meta = getActivePdfMeta();
+    const inp = document.getElementById('pdfBookmarkLabelInput');
+    const info = getSurahAndJuzForPdfPage(meta, State.pdfPage);
+    const defaultLbl = info.surah ? `سورة ${info.surah.name}` : `صفحة ${State.pdfPage}`;
+    const label = (inp?.value || '').trim() || defaultLbl;
+    const all = getPdfBookmarks();
+    all.unshift({
+        bookId: meta.bookId,
+        vol: meta.vol || null,
+        page: State.pdfPage,
+        label,
+        ts: Date.now()
+    });
+    savePdfBookmarks(all.slice(0, 60));
+    if (inp) inp.value = '';
+    renderPdfBookmarksUI();
+    if (typeof showToast === 'function') showToast(`🔖 تم حفظ علامة «${label}» (ص ${State.pdfPage})`, 'success');
+}
+
+function pdfDeleteBookmark(ts) {
+    savePdfBookmarks(getPdfBookmarks().filter(b => b.ts !== ts));
+    renderPdfBookmarksUI();
+}
+
+/* ---------- Comfort Modes, Auto-Scroll, Wake Lock, Fullscreen ---------- */
+function pdfApplyReadingMode() {
+    const box = document.getElementById('pdfViewerContainer');
+    const sel = document.getElementById('pdfReadingModeSelect');
+    if (sel) sel.value = _pdfReadingMode;
+    if (!box) return;
+    box.classList.remove('pdf-reading-normal', 'pdf-reading-sepia', 'pdf-reading-dark', 'pdf-reading-muted');
+    box.classList.add(`pdf-reading-${_pdfReadingMode}`);
+}
+
+function pdfSetReadingMode(mode) {
+    _pdfReadingMode = ['normal', 'sepia', 'dark', 'muted'].includes(mode) ? mode : 'normal';
+    localStorage.setItem('anwar_pdfReadingMode', _pdfReadingMode);
+    pdfApplyReadingMode();
+}
+
+function pdfSetAutoScrollSpeed(val) {
+    _pdfAutoScrollSpeed = Math.max(1, Math.min(5, parseInt(val, 10) || 2));
+    localStorage.setItem('anwar_pdfScrollSpeed', String(_pdfAutoScrollSpeed));
+}
+
+function stopPdfAutoScroll() {
+    _pdfAutoScrollRunning = false;
+    if (_pdfAutoScrollRaf) {
+        cancelAnimationFrame(_pdfAutoScrollRaf);
+        _pdfAutoScrollRaf = null;
+    }
+    const btn = document.getElementById('pdfAutoScrollBtn');
+    if (btn) {
+        btn.classList.remove('btn-gold');
+        btn.textContent = '⏬ تمرير تلقائي';
+    }
+}
+
+function pdfToggleAutoScroll() {
+    if (_pdfAutoScrollRunning) {
+        stopPdfAutoScroll();
+        return;
+    }
+    const box = document.getElementById('pdfViewerContainer');
+    if (!box) return;
+    _pdfAutoScrollRunning = true;
+    _pdfAutoScrollLastTs = 0;
+    const btn = document.getElementById('pdfAutoScrollBtn');
+    if (btn) {
+        btn.classList.add('btn-gold');
+        btn.textContent = '⏸ إيقاف التمرير';
+    }
+    const tick = (ts) => {
+        if (!_pdfAutoScrollRunning || State.activePage !== 'saudi-mushaf') {
+            stopPdfAutoScroll();
+            return;
+        }
+        if (!_pdfAutoScrollLastTs) _pdfAutoScrollLastTs = ts;
+        const dt = Math.min(0.1, (ts - _pdfAutoScrollLastTs) / 1000);
+        _pdfAutoScrollLastTs = ts;
+        const pxPerSec = PDF_SCROLL_PX_PER_SEC[_pdfAutoScrollSpeed] || 24;
+        box.scrollTop += pxPerSec * dt;
+        if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) {
+            stopPdfAutoScroll();
+            return;
+        }
+        _pdfAutoScrollRaf = requestAnimationFrame(tick);
+    };
+    _pdfAutoScrollRaf = requestAnimationFrame(tick);
+}
+
+async function acquirePdfWakeLock() {
+    if (!('wakeLock' in navigator) || !_pdfWakeLockWanted || State.activePage !== 'saudi-mushaf') return;
+    try {
+        if (_pdfWakeLockSentinel && !_pdfWakeLockSentinel.released) return;
+        _pdfWakeLockSentinel = await navigator.wakeLock.request('screen');
+        _pdfWakeLockSentinel.addEventListener('release', () => { _pdfWakeLockSentinel = null; });
+    } catch { /* device/browser rejected wake lock */ }
+}
+
+function releasePdfWakeLock() {
+    if (_pdfWakeLockSentinel) {
+        _pdfWakeLockSentinel.release().catch(() => {});
+        _pdfWakeLockSentinel = null;
+    }
+}
+
+async function pdfToggleWakeLock() {
+    if (!('wakeLock' in navigator)) {
+        if (typeof showToast === 'function') showToast('متصفحك لا يدعم خاصية منع إطفاء الشاشة تلقائياً', 'info');
+        return;
+    }
+    _pdfWakeLockWanted = !_pdfWakeLockWanted;
+    localStorage.setItem('anwar_pdfWakeLock', String(_pdfWakeLockWanted));
+    const btn = document.getElementById('pdfWakeLockBtn');
+    if (btn) btn.classList.toggle('btn-gold', _pdfWakeLockWanted);
+    if (_pdfWakeLockWanted) {
+        await acquirePdfWakeLock();
+        if (typeof showToast === 'function') showToast('💡 سيتم إبقاء الشاشة مضاءة أثناء قراءة المصحف', 'success');
+    } else {
+        releasePdfWakeLock();
+    }
+}
+
+function pdfToggleSpread() {
+    _pdfSpreadMode = !_pdfSpreadMode;
+    localStorage.setItem('anwar_pdfSpreadMode', String(_pdfSpreadMode));
+    const btn = document.getElementById('pdfSpreadBtn');
+    if (btn) btn.classList.toggle('btn-gold', _pdfSpreadMode);
+    const meta = getActivePdfMeta();
+    if (State.pdfDocs[meta.docKey]) renderPdfPage(State.pdfPage);
+}
+
+async function pdfFitWidth() {
+    const meta = getActivePdfMeta();
+    const doc = State.pdfDocs[meta.docKey];
+    const box = document.getElementById('pdfViewerContainer');
+    if (!doc || !box) return;
+    try {
+        const page = await doc.getPage(State.pdfPage);
+        const vp1 = page.getViewport({ scale: 1 });
+        const availW = Math.max(260, box.clientWidth - (_pdfSpreadMode ? 58 : 34));
+        const targetW = _pdfSpreadMode && window.innerWidth >= 820 ? availW / 2 : availW;
+        State.pdfScale = Math.max(0.6, Math.min(2.8, +(targetW / vp1.width).toFixed(2)));
+        renderPdfPage(State.pdfPage);
+    } catch { /* ignore */ }
+}
+
+function pdfToggleFullscreen() {
+    const target = document.getElementById('pdfWorkspace') || document.getElementById('pdfViewerContainer');
+    if (!target) return;
+    if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+    } else if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+    }
+}
+
+function cleanupPdfViewerResources() {
+    stopPdfAutoScroll();
+    releasePdfWakeLock();
+    const audioEl = document.getElementById('pdfCompanionAudioEl');
+    if (audioEl && !audioEl.paused) audioEl.pause();
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && State.activePage === 'saudi-mushaf' && _pdfWakeLockWanted) {
+        acquirePdfWakeLock();
+    }
+});
+
+/* ---------- Phase 2: Split "صفحة وكتاب" Companion Panel ---------- */
+function pdfToggleSplitView(forceVal) {
+    _pdfSplitMode = typeof forceVal === 'boolean' ? forceVal : !_pdfSplitMode;
+    localStorage.setItem('anwar_pdfSplitMode', String(_pdfSplitMode));
+    const ws = document.getElementById('pdfWorkspace');
+    const panel = document.getElementById('pdfCompanionPanel');
+    const btn = document.getElementById('pdfSplitBtn');
+    if (ws) ws.classList.toggle('split-active', _pdfSplitMode);
+    if (panel) panel.style.display = _pdfSplitMode ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('btn-gold', _pdfSplitMode);
+    if (_pdfSplitMode) {
+        pdfPopulateCompanionControls();
+        pdfSwitchCompanionTab(_pdfCompanionTab);
+    }
+}
+
+function pdfPopulateCompanionControls() {
+    const sSel = document.getElementById('pdfCompSurahAudio');
+    const tSel = document.getElementById('pdfCompTafsirSurah');
+    const rSel = document.getElementById('pdfCompReciterAudio');
+    if (typeof ANWAR_DATA === 'undefined') return;
+    const surahOpts = ANWAR_DATA.surahs.map(s => `<option value="${s.id}">${s.id}. سورة ${s.name}</option>`).join('');
+    if (sSel && !sSel.options.length) sSel.innerHTML = surahOpts;
+    if (tSel && !tSel.options.length) tSel.innerHTML = surahOpts;
+    if (rSel && !rSel.options.length) {
+        rSel.innerHTML = ANWAR_DATA.reciters.filter(r => r.mp3Server).map(r =>
+            `<option value="${r.mp3Server}">${r.name}</option>`
+        ).join('');
+    }
+    const meta = getActivePdfMeta();
+    const info = getSurahAndJuzForPdfPage(meta, State.pdfPage);
+    if (info.surah) {
+        if (sSel) sSel.value = String(info.surah.id);
+        if (tSel) tSel.value = String(info.surah.id);
+    }
+}
+
+function pdfSwitchCompanionTab(tab) {
+    _pdfCompanionTab = tab || 'audio';
+    document.querySelectorAll('#pdfCompanionPanel [data-pctab]').forEach(b => {
+        b.classList.toggle('btn-gold', b.getAttribute('data-pctab') === _pdfCompanionTab);
+    });
+    const aBox = document.getElementById('pdfCompAudio');
+    const tBox = document.getElementById('pdfCompTafsir');
+    const sBox = document.getElementById('pdfCompSajdat');
+    if (aBox) aBox.style.display = _pdfCompanionTab === 'audio' ? 'block' : 'none';
+    if (tBox) tBox.style.display = _pdfCompanionTab === 'tafsir' ? 'block' : 'none';
+    if (sBox) sBox.style.display = _pdfCompanionTab === 'sajdat' ? 'block' : 'none';
+    if (_pdfCompanionTab === 'tafsir') pdfRenderCompanionTafsir();
+    if (_pdfCompanionTab === 'sajdat') pdfRenderCompanionSajdat();
+}
+
+function pdfPlayCompanionAudio() {
+    const sId = parseInt(document.getElementById('pdfCompSurahAudio')?.value || '1', 10);
+    const server = document.getElementById('pdfCompReciterAudio')?.value || 'https://server8.mp3quran.net/afs/';
+    const audioEl = document.getElementById('pdfCompanionAudioEl');
+    if (!audioEl) return;
+    const url = `${server}${String(sId).padStart(3, '0')}.mp3`;
+    if (audioEl.src !== url) audioEl.src = url;
+    audioEl.play().catch(() => {});
+}
+
+async function pdfRenderCompanionTafsir() {
+    const sId = parseInt(document.getElementById('pdfCompTafsirSurah')?.value || '1', 10);
+    const src = document.getElementById('pdfCompTafsirSource')?.value || 'muyassar';
+    const body = document.getElementById('pdfCompTafsirBody');
+    if (!body) return;
+    body.innerHTML = `<p class="dim">جاري التحميل...</p>`;
+    try {
+        if (src === 'muyassar') {
+            if (!_pdfMuyassarCache) _pdfMuyassarCache = await fetch('assets/data/tafsir-muyassar.json').then(r => r.json());
+            const ayahs = _pdfMuyassarCache?.[sId - 1] || [];
+            body.innerHTML = ayahs.map((txt, i) =>
+                `<div class="pdf-comp-item"><strong class="gold-text">(${i + 1})</strong> ${escapeHtml(txt)}</div>`
+            ).join('') || `<p class="dim">غير متاح.</p>`;
+        } else {
+            if (!_pdfJalalaynCache) _pdfJalalaynCache = await fetch('assets/data/jalalayn.json').then(r => r.json());
+            const surah = _pdfJalalaynCache?.data?.surahs?.[sId - 1];
+            body.innerHTML = (surah?.ayahs || []).map(a =>
+                `<div class="pdf-comp-item"><strong class="gold-text">(${a.numberInSurah})</strong> ${escapeHtml(a.text)}</div>`
+            ).join('') || `<p class="dim">غير متاح.</p>`;
+        }
+    } catch {
+        body.innerHTML = `<p class="dim">تعذر تحميل التفسير حالياً.</p>`;
+    }
+}
+
+async function pdfRenderCompanionSajdat() {
+    const body = document.getElementById('pdfCompSajdatBody');
+    if (!body) return;
+    const idx = await ensureShammarliIndexLoaded();
+    if (!idx) {
+        body.innerHTML = `<p class="dim">تعذر تحميل دليل السجدات.</p>`;
+        return;
+    }
+    const getSName = (id) => idx.surahs.find(s => s.id === id)?.name || `سورة ${id}`;
+    const sajHtml = (idx.sajdat || []).map(s =>
+        `<button type="button" class="btn-ghost" style="width:100%; justify-content:space-between; display:flex; padding:6px 10px; font-size:0.8rem;" onclick="localStorage.setItem('anwar_pdfPage_shammarli','${s.page}'); if(State.pdfBook==='shammarli'&&State.pdfDocs[getActivePdfMeta().docKey]){renderPdfPage(${s.page});}else{openPdfBook('shammarli');}">
+            <span>🧎 ${escapeHtml(getSName(s.surah))} — آية ${s.ayah}</span><span class="gold-text">ص ${s.page}</span>
+        </button>`
+    ).join('');
+    const sakHtml = (idx.saktat || []).map(s =>
+        `<button type="button" class="btn-ghost" style="width:100%; justify-content:space-between; display:flex; padding:6px 10px; font-size:0.8rem;" onclick="localStorage.setItem('anwar_pdfPage_shammarli','${s.page}'); if(State.pdfBook==='shammarli'&&State.pdfDocs[getActivePdfMeta().docKey]){renderPdfPage(${s.page});}else{openPdfBook('shammarli');}">
+            <span>⏸ سكتة ${escapeHtml(getSName(s.surah))} — آية ${s.ayah}</span><span class="gold-text">ص ${s.page}</span>
+        </button>`
+    ).join('');
+    body.innerHTML = `
+        <div class="dim" style="font-size:0.78rem; margin-bottom:6px; font-weight:700;">سجدات التلاوة الـ 15 (طبعة الشمرلي — 522 ص):</div>
+        <div style="display:grid; gap:6px; margin-bottom:12px;">${sajHtml}</div>
+        <div class="dim" style="font-size:0.78rem; margin-bottom:6px; font-weight:700;">السكتات الأربع لحفص عن عاصم:</div>
+        <div style="display:grid; gap:6px;">${sakHtml}</div>
+    `;
+}
+
+/* ---------- Core Helpers ---------- */
 function setDownloadButtonLink(el, url, fileName) {
     if (!el || !url) return;
     el.href = url;
@@ -162,6 +568,7 @@ function openPdfSection(section) {
 
 function openPdfBook(bookId) {
     const target = PDF_BOOKS[bookId] ? bookId : 'saudi';
+    stopPdfAutoScroll();
     State.pdfBook = target;
     const cat = PDF_BOOKS[target].category;
     const storageKey = cat === 'tafsir' ? 'anwar_lastTafsirPdf' : (cat === 'hadith' ? 'anwar_lastHadithPdf' : 'anwar_lastMushafPdf');
@@ -173,9 +580,62 @@ function openPdfBook(bookId) {
     }
 }
 
+async function populatePdfJumpSelectors(meta) {
+    const surahSel = document.getElementById('pdfSurahSelect');
+    const juzSel = document.getElementById('pdfJuzSelect');
+    if (!meta.book.hasSurahJump) {
+        if (surahSel) surahSel.style.display = 'none';
+        if (juzSel) juzSel.style.display = 'none';
+        return;
+    }
+    if (meta.bookId === 'shammarli') {
+        const idx = await ensureShammarliIndexLoaded();
+        if (idx && surahSel) {
+            surahSel.innerHTML = `<option value="">انتقل لسورة (الشمرلي)...</option>` + idx.surahs.map(s =>
+                `<option value="${s.page}">${s.id}. سورة ${s.name} (ص ${s.page})</option>`
+            ).join('');
+            surahSel.style.display = 'inline-block';
+        }
+        if (idx && juzSel) {
+            juzSel.innerHTML = `<option value="">انتقل لجزء...</option>` + idx.juzs.map(j =>
+                `<option value="${j.page}">الجزء ${j.id} (ص ${j.page})</option>`
+            ).join('');
+            juzSel.style.display = 'inline-block';
+        }
+    } else {
+        if (surahSel && typeof ANWAR_DATA !== 'undefined') {
+            surahSel.innerHTML = `<option value="">انتقل لسورة (السعودي)...</option>` + ANWAR_DATA.surahs.map(s =>
+                `<option value="${s.page}">${s.id}. سورة ${s.name} (ص ${s.page})</option>`
+            ).join('');
+            surahSel.style.display = 'inline-block';
+        }
+        if (juzSel && typeof ANWAR_DATA !== 'undefined') {
+            juzSel.innerHTML = `<option value="">انتقل لجزء...</option>` + ANWAR_DATA.juzList.map(j =>
+                `<option value="${j.page}">الجزء ${j.id} (ص ${j.page})</option>`
+            ).join('');
+            juzSel.style.display = 'inline-block';
+        }
+    }
+}
+
 async function initSaudiMushafViewer() {
     const meta = getActivePdfMeta();
     const { bookId, book, docKey, pageKey, url, title, downloadName } = meta;
+
+    pdfApplyReadingMode();
+    const spBtn = document.getElementById('pdfSpreadBtn');
+    if (spBtn) spBtn.classList.toggle('btn-gold', _pdfSpreadMode);
+    const wlBtn = document.getElementById('pdfWakeLockBtn');
+    if (wlBtn) wlBtn.classList.toggle('btn-gold', _pdfWakeLockWanted);
+    const spdSel = document.getElementById('pdfAutoScrollSpeed');
+    if (spdSel) spdSel.value = String(_pdfAutoScrollSpeed);
+    const ws = document.getElementById('pdfWorkspace');
+    const cPanel = document.getElementById('pdfCompanionPanel');
+    const sBtn = document.getElementById('pdfSplitBtn');
+    if (ws) ws.classList.toggle('split-active', _pdfSplitMode);
+    if (cPanel) cPanel.style.display = _pdfSplitMode ? 'flex' : 'none';
+    if (sBtn) sBtn.classList.toggle('btn-gold', _pdfSplitMode);
+    if (_pdfWakeLockWanted) acquirePdfWakeLock();
 
     // Update UI metadata & category/book tabs
     const titleEl = document.getElementById('pdfBookTitle');
@@ -188,7 +648,6 @@ async function initSaudiMushafViewer() {
     const mushafSubTabs = document.getElementById('pdfMushafSubTabs');
     const tafsirSubTabs = document.getElementById('pdfTafsirSubTabs');
     const hadithSubTabs = document.getElementById('pdfHadithSubTabs');
-    const surahSel = document.getElementById('pdfSurahSelect');
     const volSel = document.getElementById('pdfVolumeSelect');
 
     if (titleEl) titleEl.textContent = title;
@@ -223,14 +682,8 @@ async function initSaudiMushafViewer() {
         if (el) el.classList.toggle('btn-gold', bookId === id);
     });
 
-    if (surahSel) {
-        if (!surahSel.options.length) {
-            surahSel.innerHTML = `<option value="">انتقل لسورة...</option>` + ANWAR_DATA.surahs.map(s =>
-                `<option value="${s.page}">${s.id}. سورة ${s.name} (ص ${s.page})</option>`
-            ).join('');
-        }
-        surahSel.style.display = book.hasSurahJump ? 'inline-block' : 'none';
-    }
+    await populatePdfJumpSelectors(meta);
+    renderPdfBookmarksUI();
 
     if (volSel) {
         if (book.volumes) {
@@ -251,6 +704,9 @@ async function initSaudiMushafViewer() {
 
     const msg = document.getElementById('pdfLoadingMsg');
     const canvas = document.getElementById('pdfCanvas');
+    const rightSlot = document.getElementById('pdfRightSlot');
+    const leftSlot = document.getElementById('pdfLeftSlot');
+    const spine = document.getElementById('pdfSpine');
     const viewerBox = document.getElementById('pdfViewerContainer');
     const controlsBar = document.getElementById('pdfControlsBar');
     const fallbackFrame = document.getElementById('saudiFallbackFrame');
@@ -261,6 +717,9 @@ async function initSaudiMushafViewer() {
         setDownloadButtonLink(dlEl, remoteSrc, downloadName);
         if (msg) msg.style.display = 'none';
         if (canvas) canvas.style.display = 'none';
+        if (rightSlot) rightSlot.style.display = 'none';
+        if (leftSlot) leftSlot.style.display = 'none';
+        if (spine) spine.style.display = 'none';
         if (viewerBox) viewerBox.style.display = 'none';
         if (controlsBar) controlsBar.style.display = meta.embedUrl ? 'none' : 'flex';
         if (fallbackFrame) {
@@ -284,15 +743,21 @@ async function initSaudiMushafViewer() {
 
     setDownloadButtonLink(dlEl, pdfLoadUrl, downloadName);
 
-    if (State.pdfDocs[docKey]) {
-        const doc = State.pdfDocs[docKey];
-        if (fallbackFrame) fallbackFrame.style.display = 'none';
+    const applyLoadedDoc = (doc, resolvedUrl) => {
+        State.pdfDocs[docKey] = doc;
+        if (getActivePdfMeta().docKey !== docKey) return;
+        if (resolvedUrl) setDownloadButtonLink(dlEl, resolvedUrl, downloadName);
         State.pdfTotalPages = doc.numPages;
-        State.pdfPageOffset = book.hasSurahJump ? (doc.numPages >= 640 ? 3 : Math.max(0, doc.numPages - 604)) : 0;
+        State.pdfPageOffset = bookId === 'saudi' ? (doc.numPages >= 640 ? 3 : Math.max(0, doc.numPages - 604)) : 0;
         State.pdfPage = Math.max(1, Math.min(State.pdfTotalPages, State.pdfPage));
         const inp = document.getElementById('saudiPageInput');
         if (inp) inp.max = State.pdfTotalPages;
         renderPdfPage(State.pdfPage);
+    };
+
+    if (State.pdfDocs[docKey]) {
+        if (fallbackFrame) fallbackFrame.style.display = 'none';
+        applyLoadedDoc(State.pdfDocs[docKey], pdfLoadUrl);
         return;
     }
 
@@ -303,22 +768,12 @@ async function initSaudiMushafViewer() {
 
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    const applyLoadedDoc = (doc, resolvedUrl) => {
-        State.pdfDocs[docKey] = doc;
-        // If user switched tabs/volumes while loading, only render if still on same docKey
-        if (getActivePdfMeta().docKey !== docKey) return;
-        if (resolvedUrl) setDownloadButtonLink(dlEl, resolvedUrl, downloadName);
-        State.pdfTotalPages = doc.numPages;
-        State.pdfPageOffset = book.hasSurahJump ? (doc.numPages >= 640 ? 3 : Math.max(0, doc.numPages - 604)) : 0;
-        State.pdfPage = Math.max(1, Math.min(State.pdfTotalPages, State.pdfPage));
-        const inp = document.getElementById('saudiPageInput');
-        if (inp) inp.max = State.pdfTotalPages;
-        renderPdfPage(State.pdfPage);
-    };
-
     try {
         if (fallbackFrame) fallbackFrame.style.display = 'none';
         if (canvas) canvas.style.display = 'none';
+        if (rightSlot) rightSlot.style.display = 'none';
+        if (leftSlot) leftSlot.style.display = 'none';
+        if (spine) spine.style.display = 'none';
         if (msg) {
             msg.style.display = 'block';
             msg.textContent = (pdfLoadUrl === meta.r2Url && !isLocalHost) ? `⚡ جاري التحميل السريع من خادم الكتب: ${title}...` : `جاري تحميل ${title}...`;
@@ -354,6 +809,19 @@ async function initSaudiMushafViewer() {
     }
 }
 
+async function renderCanvasPage(doc, pageNum, canvasEl) {
+    const page = await doc.getPage(pageNum);
+    const viewport = page.getViewport({ scale: State.pdfScale });
+    const ctx = canvasEl.getContext('2d');
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvasEl.width = Math.floor(viewport.width * ratio);
+    canvasEl.height = Math.floor(viewport.height * ratio);
+    canvasEl.style.width = `${Math.floor(viewport.width)}px`;
+    canvasEl.style.height = `${Math.floor(viewport.height)}px`;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+}
+
 async function renderPdfPage(num) {
     const meta = getActivePdfMeta();
     const doc = State.pdfDocs[meta.docKey];
@@ -365,35 +833,62 @@ async function renderPdfPage(num) {
 
     State.pdfRendering = true;
     State.pdfPage = Math.max(1, Math.min(State.pdfTotalPages, num));
+    _pdfLastRightPageRendered = State.pdfPage;
     localStorage.setItem(meta.pageKey, String(State.pdfPage));
 
     const msg = document.getElementById('pdfLoadingMsg');
     const canvas = document.getElementById('pdfCanvas');
+    const canvasLeft = document.getElementById('pdfCanvasLeft');
+    const rightSlot = document.getElementById('pdfRightSlot');
+    const leftSlot = document.getElementById('pdfLeftSlot');
+    const rightBadge = document.getElementById('pdfRightBadge');
+    const leftBadge = document.getElementById('pdfLeftBadge');
+    const spine = document.getElementById('pdfSpine');
     const status = document.getElementById('pdfPageStatus');
     const inp = document.getElementById('saudiPageInput');
-    if (status) status.textContent = `صفحة ${State.pdfPage} / ${State.pdfTotalPages}`;
+
+    const showSpread = _pdfSpreadMode && State.pdfPage < State.pdfTotalPages;
+    const info = getSurahAndJuzForPdfPage(meta, State.pdfPage);
+    const extraInfo = info.surah ? ` • ${info.surah.name}${info.juz ? ' • ج ' + info.juz.id : ''}` : '';
+    if (status) {
+        status.textContent = showSpread
+            ? `ص ${State.pdfPage}–${State.pdfPage + 1} / ${State.pdfTotalPages}${extraInfo}`
+            : `صفحة ${State.pdfPage} / ${State.pdfTotalPages}${extraInfo}`;
+    }
     if (inp) inp.value = State.pdfPage;
 
     try {
-        const page = await doc.getPage(State.pdfPage);
-        const viewport = page.getViewport({ scale: State.pdfScale });
-        const ctx = canvas.getContext('2d');
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(viewport.width * ratio);
-        canvas.height = Math.floor(viewport.height * ratio);
-        canvas.style.width = `${Math.floor(viewport.width)}px`;
-        canvas.style.height = `${Math.floor(viewport.height)}px`;
-
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
+        await renderCanvasPage(doc, State.pdfPage, canvas);
         if (msg) msg.style.display = 'none';
-        canvas.style.display = 'block';
+        if (rightSlot) rightSlot.style.display = 'flex';
+        if (canvas) canvas.style.display = 'block';
+        if (rightBadge) {
+            rightBadge.style.display = showSpread ? 'inline-block' : 'none';
+            rightBadge.textContent = `صفحة يمنى • ${State.pdfPage}`;
+        }
+
+        if (showSpread && canvasLeft && leftSlot && spine) {
+            await renderCanvasPage(doc, State.pdfPage + 1, canvasLeft);
+            leftSlot.style.display = 'flex';
+            canvasLeft.style.display = 'block';
+            spine.style.display = 'block';
+            if (leftBadge) {
+                leftBadge.style.display = 'inline-block';
+                leftBadge.textContent = `صفحة يسرى • ${State.pdfPage + 1}`;
+            }
+        } else {
+            if (leftSlot) leftSlot.style.display = 'none';
+            if (canvasLeft) canvasLeft.style.display = 'none';
+            if (spine) spine.style.display = 'none';
+        }
+
+        if (_pdfSplitMode) pdfPopulateCompanionControls();
 
         if (typeof recordMushafPageVisit === 'function') {
             if (meta.bookId === 'saudi' && State.pdfPage > (State.pdfPageOffset || 0)) {
                 const mushafPg = Math.min(604, State.pdfPage - (State.pdfPageOffset || 0));
                 recordMushafPageVisit(mushafPg);
+                if (showSpread) recordMushafPageVisit(Math.min(604, mushafPg + 1));
             } else if (meta.bookId === 'shammarli' && State.pdfTotalPages > 10) {
                 const approxPg = Math.min(604, Math.max(1, Math.round((State.pdfPage / State.pdfTotalPages) * 604)));
                 recordMushafPageVisit(approxPg);
@@ -402,7 +897,7 @@ async function renderPdfPage(num) {
     } catch {
         if (msg) {
             msg.style.display = 'block';
-            msg.textContent = 'تعذر عرض الصفحة. استخدم زر «فتح في تبويب مستقل» أو «تحميل الملف».';
+            msg.textContent = 'تعذر عرض الصفحة. استخدم زر «تحميل الملف PDF».';
         }
     }
 
@@ -424,14 +919,16 @@ function pdfJumpToVolume(volStr) {
 
 function pdfPrevPage() {
     const meta = getActivePdfMeta();
+    const step = _pdfSpreadMode ? 2 : 1;
     if (!State.pdfDocs[meta.docKey] || State.pdfPage <= 1) return;
-    renderPdfPage(State.pdfPage - 1);
+    renderPdfPage(Math.max(1, State.pdfPage - step));
 }
 
 function pdfNextPage() {
     const meta = getActivePdfMeta();
+    const step = _pdfSpreadMode ? 2 : 1;
     if (!State.pdfDocs[meta.docKey] || State.pdfPage >= State.pdfTotalPages) return;
-    renderPdfPage(State.pdfPage + 1);
+    renderPdfPage(Math.min(State.pdfTotalPages, State.pdfPage + step));
 }
 
 function pdfJumpToInput() {
@@ -446,17 +943,43 @@ function pdfJumpToInput() {
     }
 }
 
-function pdfJumpToSurah(mushafPage) {
-    const p = parseInt(mushafPage, 10);
+function pdfJumpToSurah(pageVal) {
+    const p = parseInt(pageVal, 10);
     if (!p) return;
     const meta = getActivePdfMeta();
-    const targetPdfPage = Math.min(State.pdfTotalPages || 640, p + (State.pdfPageOffset || 0));
+    const offset = meta.bookId === 'saudi' ? (State.pdfPageOffset || 0) : 0;
+    const targetPdfPage = Math.min(State.pdfTotalPages || 640, p + offset);
     if (State.pdfDocs[meta.docKey]) renderPdfPage(targetPdfPage);
 }
 
+function pdfJumpToJuz(pageVal) {
+    pdfJumpToSurah(pageVal);
+}
+
 function pdfZoom(delta) {
-    State.pdfScale = Math.max(0.7, Math.min(2.6, +(State.pdfScale + delta).toFixed(2)));
+    State.pdfScale = Math.max(0.6, Math.min(2.8, +(State.pdfScale + delta).toFixed(2)));
     const meta = getActivePdfMeta();
     if (State.pdfDocs[meta.docKey]) renderPdfPage(State.pdfPage);
 }
 
+/* ---------- PC Keyboard Shortcuts inside PDF Viewer ---------- */
+document.addEventListener('keydown', (ev) => {
+    if (State.activePage !== 'saudi-mushaf') return;
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        pdfPrevPage();
+    } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        pdfNextPage();
+    } else if (ev.code === 'Space') {
+        ev.preventDefault();
+        pdfToggleAutoScroll();
+    } else if (ev.key === 'f' || ev.key === 'F') {
+        ev.preventDefault();
+        pdfToggleFullscreen();
+    } else if (ev.key === 'b' || ev.key === 'B') {
+        pdfAddBookmark();
+    }
+});

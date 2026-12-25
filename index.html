@@ -47,7 +47,7 @@
 
     <!-- Fonts & CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link rel="stylesheet" href="assets/css/style.css?v=39">
+    <link rel="stylesheet" href="assets/css/style.css?v=40">
 </head>
 <body>
 
@@ -1172,26 +1172,111 @@
                 </div>
 
                 <!-- Interactive PDF Viewer Controls -->
-                <div id="pdfControlsBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(128,128,128,0.08); padding:10px 12px; border-radius:14px; margin-bottom:12px;">
+                <div id="pdfControlsBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(128,128,128,0.08); padding:10px 12px; border-radius:14px; margin-bottom:10px;">
                     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfPrevPage()">▶ السابقة</button>
+                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfPrevPage()" title="الصفحة السابقة (سهم يمين)">▶ السابقة</button>
                         <span id="pdfPageStatus" class="chip-btn">صفحة 1 / —</span>
-                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfNextPage()">التالية ◀</button>
+                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.85rem;" onclick="pdfNextPage()" title="الصفحة التالية (سهم يسار)">التالية ◀</button>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                        <select id="pdfSurahSelect" class="form-input" style="width:auto; padding:7px 10px; font-size:0.85rem;" onchange="pdfJumpToSurah(this.value)"></select>
-                        <select id="pdfVolumeSelect" class="form-input" style="display:none; width:auto; padding:7px 10px; font-size:0.85rem;" onchange="pdfJumpToVolume(this.value)"></select>
-                        <input type="number" id="saudiPageInput" class="form-input" style="width:95px; padding:7px 10px;" min="1" max="640" placeholder="صفحة..." onkeydown="if(event.key==='Enter') pdfJumpToInput()">
+                        <select id="pdfSurahSelect" class="form-input" style="width:auto; padding:7px 10px; font-size:0.84rem;" onchange="pdfJumpToSurah(this.value)"></select>
+                        <select id="pdfJuzSelect" class="form-input" style="width:auto; padding:7px 10px; font-size:0.84rem;" onchange="pdfJumpToJuz(this.value)"></select>
+                        <select id="pdfVolumeSelect" class="form-input" style="display:none; width:auto; padding:7px 10px; font-size:0.84rem;" onchange="pdfJumpToVolume(this.value)"></select>
+                        <input type="number" id="saudiPageInput" class="form-input" style="width:82px; padding:7px 10px;" min="1" max="640" placeholder="صفحة..." onkeydown="if(event.key==='Enter') pdfJumpToInput()">
                         <button type="button" class="btn-ghost" style="padding:7px 12px;" onclick="pdfJumpToInput()">انتقال</button>
                         <button type="button" class="btn-ghost" style="padding:7px 10px;" onclick="pdfZoom(-0.2)" title="تصغير">➖</button>
                         <button type="button" class="btn-ghost" style="padding:7px 10px;" onclick="pdfZoom(0.2)" title="تكبير">➕</button>
+                        <button type="button" class="btn-ghost" style="padding:7px 10px; font-size:0.8rem;" onclick="pdfFitWidth()" title="ملاءمة عرض الشاشة">↔ ملاءمة</button>
                     </div>
                 </div>
 
-                <div id="pdfViewerContainer" style="width:100%; min-height:60vh; max-height:80vh; overflow:auto; border:1px solid var(--border-color); border-radius:16px; background:#111; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:12px;">
-                    <p id="pdfLoadingMsg" class="dim" style="margin:40px 0;">جاري تحميل عارض المصحف الشريف PDF...</p>
-                    <canvas id="pdfCanvas" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                <!-- Phase 1 & 2 Comfort Bar (Inspired by all 8 Google Play Shammarli Apps) -->
+                <div id="pdfComfortBar" class="pdf-comfort-bar">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <select id="pdfReadingModeSelect" class="form-input" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="pdfSetReadingMode(this.value)" title="لون القراءة وراحة العين">
+                            <option value="normal">☀️ أبيض أصلي</option>
+                            <option value="sepia">📜 ورقي دافئ (سيبيا)</option>
+                            <option value="dark">🌙 ليلي مريح للعين</option>
+                            <option value="muted">🕯️ إضاءة هادئة</option>
+                        </select>
+                        <button type="button" class="chip-btn" id="pdfSpreadBtn" onclick="pdfToggleSpread()" title="عرض صفحتين متقابلتين مع تمييز يمين ويسار">📖 صفحتان متقابلتان</button>
+                        <button type="button" class="chip-btn" id="pdfAutoScrollBtn" onclick="pdfToggleAutoScroll()" title="تمرير تلقائي بدون لمس (Space)">⏬ تمرير تلقائي</button>
+                        <select id="pdfAutoScrollSpeed" class="form-input" style="width:auto; padding:5px 8px; font-size:0.78rem;" onchange="pdfSetAutoScrollSpeed(this.value)" title="سرعة التمرير التلقائي">
+                            <option value="1">بطيء (1×)</option>
+                            <option value="2" selected>متوسط (2×)</option>
+                            <option value="3">أسرع (3×)</option>
+                            <option value="4">سريع (4×)</option>
+                            <option value="5">أقصى (5×)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <button type="button" class="chip-btn" id="pdfWakeLockBtn" onclick="pdfToggleWakeLock()" title="منع إطفاء الشاشة أثناء القراءة">💡 منع الإطفاء</button>
+                        <button type="button" class="chip-btn" id="pdfBookmarksToggleBtn" onclick="pdfToggleBookmarksPanel()" title="إدارة العلامات المرجعية للكتاب الحالي">🔖 العلامات (<span id="pdfBmCount">0</span>)</button>
+                        <button type="button" class="chip-btn" id="pdfSplitBtn" onclick="pdfToggleSplitView()" title="وضع صفحة وكتاب: قراءة جنب الصوت والتفسير">📑 صفحة وكتاب</button>
+                        <button type="button" class="chip-btn" onclick="pdfToggleFullscreen()" title="ملء الشاشة (F)">⛶ ملء الشاشة</button>
+                    </div>
                 </div>
+
+                <!-- Multi-Bookmarks Drawer for PDFs -->
+                <div id="pdfBookmarksPanel" class="pdf-bookmarks-panel" style="display:none;">
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+                        <input type="text" id="pdfBookmarkLabelInput" class="form-input" style="flex:1; min-width:170px; padding:7px 10px; font-size:0.84rem;" placeholder="اسم العلامة (مثال: ورد الفجر / موضع الحفظ)..." onkeydown="if(event.key==='Enter') pdfAddBookmark()">
+                        <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.82rem;" onclick="pdfAddBookmark()">+ حفظ الصفحة الحالية</button>
+                    </div>
+                    <div id="pdfBookmarksList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                </div>
+
+                <div id="pdfWorkspace" class="pdf-workspace">
+                    <div id="pdfViewerContainer" class="pdf-viewer-box">
+                        <p id="pdfLoadingMsg" class="dim" style="margin:40px 0;">جاري تحميل عارض المصحف الشريف PDF...</p>
+                        <div id="pdfSpreadWrap" class="pdf-spread-wrap">
+                            <div id="pdfRightSlot" class="pdf-page-slot" style="display:none;">
+                                <span id="pdfRightBadge" class="pdf-corner-label">صفحة يمنى</span>
+                                <canvas id="pdfCanvas" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                            </div>
+                            <div id="pdfSpine" class="pdf-spine" style="display:none;"></div>
+                            <div id="pdfLeftSlot" class="pdf-page-slot" style="display:none;">
+                                <span id="pdfLeftBadge" class="pdf-corner-label">صفحة يسرى</span>
+                                <canvas id="pdfCanvasLeft" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2: Split "صفحة وكتاب" Companion Panel (Audio + Tafsir + Shammarli Sajdat) -->
+                    <aside id="pdfCompanionPanel" class="pdf-companion-panel" style="display:none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+                            <strong class="gold-text" style="font-size:0.9rem;">📑 صفحة وكتاب</strong>
+                            <button type="button" class="btn-ghost" style="padding:3px 10px; font-size:0.75rem;" onclick="pdfToggleSplitView(false)">إغلاق ✕</button>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                            <button type="button" class="chip-btn btn-gold" data-pctab="audio" onclick="pdfSwitchCompanionTab('audio')">🎧 تلاوة</button>
+                            <button type="button" class="chip-btn" data-pctab="tafsir" onclick="pdfSwitchCompanionTab('tafsir')">📖 تفسير</button>
+                            <button type="button" class="chip-btn" data-pctab="sajdat" onclick="pdfSwitchCompanionTab('sajdat')">📍 سجدات وسكتات</button>
+                        </div>
+                        <div id="pdfCompAudio">
+                            <label class="dim" style="font-size:0.78rem;">السورة للاستماع أثناء القراءة:</label>
+                            <select id="pdfCompSurahAudio" class="form-input" style="margin:4px 0 8px; padding:6px 8px; font-size:0.82rem;" onchange="pdfPlayCompanionAudio()"></select>
+                            <label class="dim" style="font-size:0.78rem;">القارئ:</label>
+                            <select id="pdfCompReciterAudio" class="form-input" style="margin:4px 0 10px; padding:6px 8px; font-size:0.82rem;" onchange="pdfPlayCompanionAudio()"></select>
+                            <audio id="pdfCompanionAudioEl" controls style="width:100%;"></audio>
+                        </div>
+                        <div id="pdfCompTafsir" style="display:none;">
+                            <div style="display:flex; gap:6px; margin-bottom:8px;">
+                                <select id="pdfCompTafsirSurah" class="form-input" style="flex:1; padding:6px 8px; font-size:0.82rem;" onchange="pdfRenderCompanionTafsir()"></select>
+                                <select id="pdfCompTafsirSource" class="form-input" style="width:auto; padding:6px 8px; font-size:0.8rem;" onchange="pdfRenderCompanionTafsir()">
+                                    <option value="muyassar">الميسر</option>
+                                    <option value="jalalayn">الجلالين</option>
+                                </select>
+                            </div>
+                            <div id="pdfCompTafsirBody" class="pdf-comp-scroll"></div>
+                        </div>
+                        <div id="pdfCompSajdat" style="display:none;">
+                            <div id="pdfCompSajdatBody" class="pdf-comp-scroll"></div>
+                        </div>
+                    </aside>
+                </div>
+
+                <p class="dim" style="font-size:0.73rem; margin:8px 0 0; text-align:center;">اختصارات الكمبيوتر داخل العارض: الأسهم ←/→ لتقليب الصفحات • Space للتمرير التلقائي • F ملء الشاشة • B حفظ علامة</p>
 
                 <iframe id="saudiFallbackFrame" title="مصحف المدينة المنورة PDF" style="display:none; width:100%; height:76vh; border:1px solid var(--border-color); border-radius:16px; background:#ffffff; margin-top:10px;"></iframe>
             </div>
@@ -1937,18 +2022,18 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
-    <script src="assets/js/cloud-config.js?v=39"></script>
-    <script src="assets/js/data.js?v=39"></script>
-    <script src="assets/js/i18n.js?v=39"></script>
-    <script src="assets/js/cloud-sync.js?v=39"></script>
-    <script src="assets/js/app.js?v=39"></script>
-    <script src="assets/js/prayer-map.js?v=39"></script>
-    <script src="assets/js/quran-reader.js?v=39"></script>
-    <script src="assets/js/pdf-library.js?v=39"></script>
-    <script src="assets/js/azkar-worship.js?v=39"></script>
-    <script src="assets/js/learning-media.js?v=39"></script>
-    <script src="assets/js/profiles-calendar.js?v=39"></script>
-    <script src="assets/js/studio-share.js?v=39"></script>
-    <script src="assets/js/tafsir-compare.js?v=39"></script>
+    <script src="assets/js/cloud-config.js?v=40"></script>
+    <script src="assets/js/data.js?v=40"></script>
+    <script src="assets/js/i18n.js?v=40"></script>
+    <script src="assets/js/cloud-sync.js?v=40"></script>
+    <script src="assets/js/app.js?v=40"></script>
+    <script src="assets/js/prayer-map.js?v=40"></script>
+    <script src="assets/js/quran-reader.js?v=40"></script>
+    <script src="assets/js/pdf-library.js?v=40"></script>
+    <script src="assets/js/azkar-worship.js?v=40"></script>
+    <script src="assets/js/learning-media.js?v=40"></script>
+    <script src="assets/js/profiles-calendar.js?v=40"></script>
+    <script src="assets/js/studio-share.js?v=40"></script>
+    <script src="assets/js/tafsir-compare.js?v=40"></script>
 </body>
 </html>

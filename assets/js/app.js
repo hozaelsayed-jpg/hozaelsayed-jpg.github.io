@@ -423,6 +423,7 @@ function handleRouting() {
     State.activePage = pageId;
     updateMainSpreadLayout();
     if (pageId !== 'saudi-mushaf') {
+        if (typeof cleanupPdfViewerResources === 'function') cleanupPdfViewerResources();
         const fbFrame = document.getElementById('saudiFallbackFrame');
         if (fbFrame && fbFrame.getAttribute('src') && fbFrame.getAttribute('src') !== 'about:blank') {
             fbFrame.src = 'about:blank';
