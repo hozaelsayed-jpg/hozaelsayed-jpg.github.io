@@ -964,6 +964,12 @@
         document.querySelectorAll('#langDropdown [data-lang-opt]').forEach(btn => {
             btn.classList.toggle('btn-gold', btn.getAttribute('data-lang-opt') === meta.code);
         });
+
+        // Strict Sharia & accessibility safeguard: keep Arabic direction & lang on Quranic/Azkar text nodes
+        document.querySelectorAll('.quran-text, .bismillah, #detailText, .azkar-text, .surah-content').forEach(el => {
+            el.setAttribute('dir', 'rtl');
+            el.setAttribute('lang', 'ar');
+        });
     }
 
     function setLang(code) {

@@ -652,6 +652,10 @@ async function initSaudiMushafViewer() {
 
     if (titleEl) titleEl.textContent = title;
     if (subEl) subEl.textContent = book.subtitle;
+    const statusChip = document.getElementById('pdfPageStatus');
+    if (statusChip && !State.pdfDocs[docKey]) {
+        statusChip.textContent = bookId === 'shammarli' ? 'جاري تحميل الشمرلي (522 ص)...' : 'جاري تحميل الكتاب...';
+    }
     setDownloadButtonLink(dlEl, url || meta.remoteDownloadUrl, downloadName);
     if (jalJsonBtn) jalJsonBtn.style.display = bookId === 'jalalayn' ? 'inline-flex' : 'none';
 
