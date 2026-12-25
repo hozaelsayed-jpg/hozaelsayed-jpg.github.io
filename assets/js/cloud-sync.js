@@ -170,7 +170,7 @@ async function checkOfflineBundleStatus() {
     if (!('caches' in window)) return { supported: false, cached: 0, total: OFFLINE_DATA_ASSETS.length };
     try {
         const keys = await caches.keys();
-        const activeName = keys.find(k => k.startsWith('anwar-')) || 'anwar-v40';
+        const activeName = keys.find(k => k.startsWith('anwar-')) || 'anwar-v41';
         const cache = await caches.open(activeName);
         let cached = 0;
         for (const url of OFFLINE_DATA_ASSETS) {
@@ -192,7 +192,7 @@ async function installOfflineBundle() {
         await Promise.all([OfflineQuran.getQuranData(), OfflineQuran.getMuyassarData()]);
         if ('caches' in window) {
             const keys = await caches.keys();
-            const targetCache = keys.find(k => k.startsWith('anwar-')) || 'anwar-v40';
+            const targetCache = keys.find(k => k.startsWith('anwar-')) || 'anwar-v41';
             const cache = await caches.open(targetCache);
             let done = 0;
             for (const asset of OFFLINE_DATA_ASSETS) {
