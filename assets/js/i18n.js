@@ -144,7 +144,9 @@
             pdf_wakelock: '💡 منع الإطفاء',
             pdf_split: '📑 صفحة وكتاب',
             pdf_expand: '⛶ توسيع شاشة القراءة',
-            pdf_download: '⬇ تحميل الملف PDF'
+            pdf_download: '⬇ تحميل الملف PDF',
+            pdf_curtain: '🙈 ستارة التسميع',
+            pdf_draw: '🖊️ قلم وتحديد'
         },
         en: {
             brand: 'Anwar Al-Furqan',
@@ -275,7 +277,9 @@
             pdf_wakelock: '💡 Keep Screen On',
             pdf_split: '📑 Page & Book Split',
             pdf_expand: '⛶ Expand Reader',
-            pdf_download: '⬇ Download PDF'
+            pdf_download: '⬇ Download PDF',
+            pdf_curtain: '🙈 Blur Curtain',
+            pdf_draw: '🖊️ Pen & Highlight'
         },
         fr: {
             brand: 'Anwar Al-Furqan',
@@ -406,7 +410,9 @@
             pdf_wakelock: '💡 Écran actif',
             pdf_split: '📑 Page & Livre',
             pdf_expand: '⛶ Agrandir',
-            pdf_download: '⬇ Télécharger PDF'
+            pdf_download: '⬇ Télécharger PDF',
+            pdf_curtain: '🙈 Voile récitation',
+            pdf_draw: '🖊️ Stylo & Surligner'
         },
         ur: {
             brand: 'انوار الفرقان',
@@ -537,7 +543,9 @@
             pdf_wakelock: '💡 اسکرین آن رکھیں',
             pdf_split: '📑 صفحہ اور کتاب',
             pdf_expand: '⛶ اسکرین بڑی کریں',
-            pdf_download: '⬇ PDF ڈاؤن لوڈ'
+            pdf_download: '⬇ PDF ڈاؤن لوڈ',
+            pdf_curtain: '🙈 سنانے کا پردہ',
+            pdf_draw: '🖊️ قلم اور نشان'
         },
         tr: {
             brand: 'Anwar Al-Furqan',
@@ -668,7 +676,9 @@
             pdf_wakelock: '💡 Ekranı Açık Tut',
             pdf_split: '📑 Sayfa ve Kitap',
             pdf_expand: '⛶ Ekranı Genişlet',
-            pdf_download: '⬇ PDF İndir'
+            pdf_download: '⬇ PDF İndir',
+            pdf_curtain: '🙈 Ezber Perdesi',
+            pdf_draw: '🖊️ Kalem & Vurgula'
         },
         id: {
             brand: 'Anwar Al-Furqan',
@@ -799,7 +809,9 @@
             pdf_wakelock: '💡 Layar Tetap Menyala',
             pdf_split: '📑 Halaman & Kitab',
             pdf_expand: '⛶ Perluas Layar',
-            pdf_download: '⬇ Unduh PDF'
+            pdf_download: '⬇ Unduh PDF',
+            pdf_curtain: '🙈 Tirai Hafalan',
+            pdf_draw: '🖊️ Pena & Sorot'
         }
     };
 
@@ -876,6 +888,8 @@
         ['#pdfSplitBtn', 'pdf_split'],
         ['#pdfExpandBtn', 'pdf_expand'],
         ['#pdfDownloadBtn', 'pdf_download'],
+        ['#pdfCurtainBtn', 'pdf_curtain'],
+        ['#pdfDrawBtn', 'pdf_draw'],
         ['#langDropdown .dropdown-title', 'lang_title']
     ];
 

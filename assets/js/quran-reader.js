@@ -1316,27 +1316,44 @@ async function runQuranSearch() {
         }
         let html = '';
 
+        let shamIdx = null;
+        if (typeof ensureShammarliIndexLoaded === 'function') {
+            shamIdx = await ensureShammarliIndexLoaded();
+        }
+        const getShPage = (sNum) => shamIdx?.surahs?.find(x => x.id === Number(sNum))?.page || null;
+
         if (matchedSurahs.length) {
             html += `<div class="dim" style="font-weight:700;">سور مطابقة:</div>`;
-            html += matchedSurahs.slice(0, 5).map(s => `
+            html += matchedSurahs.slice(0, 5).map(s => {
+                const sp = getShPage(s.id);
+                const shBtn = sp ? `<button type="button" class="chip-btn" style="font-size:0.74rem; padding:3px 8px;" onclick="event.stopPropagation(); closeModal('searchModal'); localStorage.setItem('anwar_pdfPage_shammarli','${sp}'); openPdfBook('shammarli');">📕 الشمرلي ص ${sp}</button>` : '';
+                return `
                 <div class="azkar-card" onclick="closeModal('searchModal'); openSurah(${s.id})">
                     <div><b>سورة ${s.name}</b> <span class="dim">(${s.type} • ${s.ayahs} آية)</span></div>
-                    <span class="gold-text">فتح ←</span>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">${shBtn}<span class="gold-text">فتح ←</span></div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         if (searchData && searchData.matches && searchData.matches.length) {
             const matches = searchData.matches.slice(0, 30);
             html += `<div class="dim" style="font-weight:700; margin-top:6px;">نتائج الآيات (${searchData.count}):</div>`;
-            html += matches.map(m => `
+            html += matches.map(m => {
+                const sp = getShPage(m.surah.number);
+                const shBtn = sp ? `<button type="button" class="chip-btn" style="font-size:0.72rem; padding:3px 8px;" onclick="event.stopPropagation(); closeModal('searchModal'); localStorage.setItem('anwar_pdfPage_shammarli','${sp}'); openPdfBook('shammarli');">📕 فتح في الشمرلي (ص ${sp})</button>` : '';
+                return `
                 <div class="azkar-card" onclick="closeModal('searchModal'); openSurah(${m.surah.number}, ${m.numberInSurah})">
                     <div style="flex:1;">
                         <p class="quran-text" style="font-size:1.15rem; margin:0 0 6px;">${highlightSearchMatch(m.text, q)}</p>
-                        <span class="dim" style="color:var(--gold);">${escapeHtml(m.surah.name)} • آية ${m.numberInSurah}</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                            <span class="dim" style="color:var(--gold);">${escapeHtml(m.surah.name)} • آية ${m.numberInSurah}</span>
+                            ${shBtn}
+                        </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         } else if (!matchedSurahs.length) {
             html = `<p class="dim" style="text-align:center;">لم يتم العثور على نتائج مطابقة لـ "${escapeHtml(q)}". جرب البحث بدون تشكيل.</p>`;
         }

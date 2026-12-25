@@ -176,20 +176,56 @@ function renderPdfBookmarksUI() {
     const list = all.filter(b => b.bookId === meta.bookId && (!meta.vol || b.vol === meta.vol));
     const cnt = document.getElementById('pdfBmCount');
     if (cnt) cnt.textContent = String(list.length);
+    pdfLoadCurrentPageNoteUI();
     const box = document.getElementById('pdfBookmarksList');
     if (!box) return;
     if (!list.length) {
         box.innerHTML = `<span class="dim" style="font-size:0.8rem;">لا توجد علامات محفوظة لهذا الكتاب بعد.</span>`;
         return;
     }
-    box.innerHTML = list.map((bm, idx) => `
-        <div class="pdf-bm-chip">
-            <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" onclick="renderPdfPage(${bm.page})">
-                🔖 ${escapeHtml(bm.label)} — ص ${bm.page}
-            </button>
-            <button type="button" class="btn-ghost" style="padding:4px 7px; font-size:0.74rem; color:var(--error);" onclick="pdfDeleteBookmark(${bm.ts})" title="حذف العلامة">✕</button>
+    box.innerHTML = list.map((bm) => `
+        <div class="pdf-bm-card">
+            <div class="pdf-bm-chip">
+                <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" onclick="renderPdfPage(${bm.page})">
+                    🔖 ${escapeHtml(bm.label)} — ص ${bm.page}
+                </button>
+                <button type="button" class="btn-ghost" style="padding:4px 7px; font-size:0.74rem; color:var(--error);" onclick="pdfDeleteBookmark(${bm.ts})" title="حذف العلامة">✕</button>
+            </div>
+            ${bm.note ? `<div class="pdf-bm-note-preview">📝 ${escapeHtml(bm.note)}</div>` : ''}
         </div>
     `).join('');
+}
+
+function getPdfPageNotesMap() {
+    try {
+        const obj = JSON.parse(localStorage.getItem('anwar_pdfPageNotes') || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+    } catch { return {}; }
+}
+
+function getPdfNoteKey(meta, page) {
+    return `${meta.bookId}_${meta.vol || 0}_${page}`;
+}
+
+function pdfLoadCurrentPageNoteUI() {
+    const meta = getActivePdfMeta();
+    const lbl = document.getElementById('pdfCurNotePageLbl');
+    const ta = document.getElementById('pdfCurrentPageNote');
+    if (lbl) lbl.textContent = `ص ${State.pdfPage}`;
+    if (ta) {
+        const map = getPdfPageNotesMap();
+        ta.value = map[getPdfNoteKey(meta, State.pdfPage)] || '';
+    }
+}
+
+function pdfSaveCurrentPageNote(val) {
+    const meta = getActivePdfMeta();
+    const key = getPdfNoteKey(meta, State.pdfPage);
+    const map = getPdfPageNotesMap();
+    const txt = String(val || '').trim();
+    if (txt) map[key] = txt;
+    else delete map[key];
+    try { localStorage.setItem('anwar_pdfPageNotes', JSON.stringify(map)); } catch { /* quota */ }
 }
 
 function pdfToggleBookmarksPanel() {
@@ -205,21 +241,229 @@ function pdfToggleBookmarksPanel() {
 function pdfAddBookmark() {
     const meta = getActivePdfMeta();
     const inp = document.getElementById('pdfBookmarkLabelInput');
+    const noteInp = document.getElementById('pdfBookmarkNoteInput');
     const info = getSurahAndJuzForPdfPage(meta, State.pdfPage);
     const defaultLbl = info.surah ? `سورة ${info.surah.name}` : `صفحة ${State.pdfPage}`;
     const label = (inp?.value || '').trim() || defaultLbl;
+    const note = (noteInp?.value || '').trim();
     const all = getPdfBookmarks();
     all.unshift({
         bookId: meta.bookId,
         vol: meta.vol || null,
         page: State.pdfPage,
         label,
+        note,
         ts: Date.now()
     });
-    savePdfBookmarks(all.slice(0, 60));
+    savePdfBookmarks(all.slice(0, 80));
     if (inp) inp.value = '';
+    if (noteInp) noteInp.value = '';
     renderPdfBookmarksUI();
     if (typeof showToast === 'function') showToast(`🔖 تم حفظ علامة «${label}» (ص ${State.pdfPage})`, 'success');
+}
+
+/* ---------- v43: Blur Curtain Memorization Test & Annotation Pen ---------- */
+let _pdfCurtainOpen = false;
+let _pdfCurtainPct = parseInt(localStorage.getItem('anwar_pdfCurtainPct') || '28', 10) || 28;
+let _pdfDrawOpen = false;
+let _pdfDrawColor = '#10b981';
+let _pdfPenType = 'highlighter';
+let _pdfIsDrawing = false;
+let _pdfCurrentStroke = null;
+let _pdfAnnWired = false;
+
+function pdfToggleCurtain(forceVal) {
+    _pdfCurtainOpen = typeof forceVal === 'boolean' ? forceVal : !_pdfCurtainOpen;
+    const cur = document.getElementById('pdfBlurCurtain');
+    const bar = document.getElementById('pdfCurtainBar');
+    const btn = document.getElementById('pdfCurtainBtn');
+    const rng = document.getElementById('pdfCurtainRange');
+    if (cur) cur.style.display = _pdfCurtainOpen ? 'block' : 'none';
+    if (bar) bar.style.display = _pdfCurtainOpen ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('btn-gold', _pdfCurtainOpen);
+    if (rng) rng.value = String(_pdfCurtainPct);
+    if (_pdfCurtainOpen) {
+        pdfSetCurtainTop(_pdfCurtainPct);
+        wirePdfCurtainDrag();
+    }
+}
+
+function pdfSetCurtainTop(pct) {
+    const clamped = Math.max(8, Math.min(100, Number(pct) || 28));
+    _pdfCurtainPct = clamped;
+    localStorage.setItem('anwar_pdfCurtainPct', String(clamped));
+    const cur = document.getElementById('pdfBlurCurtain');
+    const rng = document.getElementById('pdfCurtainRange');
+    if (cur) cur.style.top = `${clamped}%`;
+    if (rng) rng.value = String(clamped);
+}
+
+function pdfStepCurtain(delta) {
+    pdfSetCurtainTop(_pdfCurtainPct + Number(delta || 7));
+}
+
+function wirePdfCurtainDrag() {
+    const handle = document.getElementById('pdfCurtainHandle');
+    const cur = document.getElementById('pdfBlurCurtain');
+    if (!handle || !cur || handle.dataset.wired) return;
+    handle.dataset.wired = '1';
+    let dragging = false;
+    const onMove = (clientY) => {
+        const stage = cur.parentElement;
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        pdfSetCurtainTop(Math.round(((clientY - rect.top) / rect.height) * 100));
+    };
+    handle.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        handle.setPointerCapture?.(e.pointerId);
+        e.preventDefault();
+    });
+    handle.addEventListener('pointermove', (e) => { if (dragging) onMove(e.clientY); });
+    const endDrag = () => { dragging = false; };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+}
+
+function getPdfAnnKey(meta, page) {
+    return `anwar_pdfAnn_${meta.bookId}_${meta.vol || 0}_${page}`;
+}
+
+function loadPdfPageStrokes(meta, page) {
+    try {
+        const arr = JSON.parse(localStorage.getItem(getPdfAnnKey(meta, page)) || '[]');
+        return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+}
+
+function savePdfPageStrokes(meta, page, strokes) {
+    const key = getPdfAnnKey(meta, page);
+    try {
+        if (!strokes.length) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(strokes));
+    } catch {
+        if (typeof showToast === 'function') showToast('مساحة الحفظ المحلي ممتلئة — امسح بعض الرسوم القديمة', 'error');
+    }
+}
+
+function pdfSetDrawColor(hex, btnEl) {
+    _pdfDrawColor = hex || '#10b981';
+    document.querySelectorAll('#pdfDrawToolbar .pdf-color-dot').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+}
+
+function pdfSetPenType(t) {
+    _pdfPenType = t === 'pen' ? 'pen' : 'highlighter';
+}
+
+function pdfToggleDrawMode(forceVal) {
+    _pdfDrawOpen = typeof forceVal === 'boolean' ? forceVal : !_pdfDrawOpen;
+    const tb = document.getElementById('pdfDrawToolbar');
+    const ann = document.getElementById('pdfAnnCanvas');
+    const btn = document.getElementById('pdfDrawBtn');
+    if (tb) tb.style.display = _pdfDrawOpen ? 'flex' : 'none';
+    if (ann) ann.classList.toggle('is-drawing', _pdfDrawOpen);
+    if (btn) btn.classList.toggle('btn-gold', _pdfDrawOpen);
+    if (_pdfDrawOpen) {
+        if (_pdfAutoScrollRunning) stopPdfAutoScroll();
+        syncPdfAnnCanvas();
+        wirePdfAnnDrawing();
+    }
+}
+
+function syncPdfAnnCanvas() {
+    const base = document.getElementById('pdfCanvas');
+    const ann = document.getElementById('pdfAnnCanvas');
+    if (!base || !ann || base.width === 0 || base.height === 0) return;
+    ann.width = base.width;
+    ann.height = base.height;
+    redrawPdfAnnotations();
+}
+
+function redrawPdfAnnotations() {
+    const ann = document.getElementById('pdfAnnCanvas');
+    if (!ann || ann.width === 0) return;
+    const ctx = ann.getContext('2d');
+    ctx.clearRect(0, 0, ann.width, ann.height);
+    const strokes = loadPdfPageStrokes(getActivePdfMeta(), State.pdfPage);
+    if (_pdfCurrentStroke) strokes.push(_pdfCurrentStroke);
+    for (const st of strokes) {
+        if (!st || !Array.isArray(st.pts) || st.pts.length < 2) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = st.c || '#10b981';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (st.t === 'highlighter') {
+            ctx.globalAlpha = 0.36;
+            ctx.lineWidth = Math.max(10, ann.width * 0.022);
+        } else {
+            ctx.globalAlpha = 0.92;
+            ctx.lineWidth = Math.max(2.5, ann.width * 0.0045);
+        }
+        ctx.moveTo(st.pts[0][0] * ann.width, st.pts[0][1] * ann.height);
+        for (let i = 1; i < st.pts.length; i++) {
+            ctx.lineTo(st.pts[i][0] * ann.width, st.pts[i][1] * ann.height);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function wirePdfAnnDrawing() {
+    const ann = document.getElementById('pdfAnnCanvas');
+    if (!ann || _pdfAnnWired) return;
+    _pdfAnnWired = true;
+    const normPt = (e) => {
+        const r = ann.getBoundingClientRect();
+        return [
+            +(Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)))).toFixed(4),
+            +(Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)))).toFixed(4)
+        ];
+    };
+    ann.addEventListener('pointerdown', (e) => {
+        if (!_pdfDrawOpen) return;
+        e.preventDefault();
+        ann.setPointerCapture?.(e.pointerId);
+        _pdfIsDrawing = true;
+        _pdfCurrentStroke = { c: _pdfDrawColor, t: _pdfPenType, pts: [normPt(e)] };
+    });
+    ann.addEventListener('pointermove', (e) => {
+        if (!_pdfIsDrawing || !_pdfCurrentStroke) return;
+        e.preventDefault();
+        _pdfCurrentStroke.pts.push(normPt(e));
+        redrawPdfAnnotations();
+    });
+    const finishStroke = () => {
+        if (!_pdfIsDrawing || !_pdfCurrentStroke) return;
+        _pdfIsDrawing = false;
+        const meta = getActivePdfMeta();
+        if (_pdfCurrentStroke.pts.length >= 2) {
+            const arr = loadPdfPageStrokes(meta, State.pdfPage);
+            arr.push(_pdfCurrentStroke);
+            savePdfPageStrokes(meta, State.pdfPage, arr);
+        }
+        _pdfCurrentStroke = null;
+        redrawPdfAnnotations();
+    };
+    ann.addEventListener('pointerup', finishStroke);
+    ann.addEventListener('pointercancel', finishStroke);
+}
+
+function pdfUndoStroke() {
+    const meta = getActivePdfMeta();
+    const arr = loadPdfPageStrokes(meta, State.pdfPage);
+    arr.pop();
+    savePdfPageStrokes(meta, State.pdfPage, arr);
+    redrawPdfAnnotations();
+}
+
+function pdfClearPageAnnotation() {
+    const meta = getActivePdfMeta();
+    savePdfPageStrokes(meta, State.pdfPage, []);
+    redrawPdfAnnotations();
+    if (typeof showToast === 'function') showToast('تم مسح خطوط الصفحة الحالية', 'info');
 }
 
 function pdfDeleteBookmark(ts) {
@@ -866,6 +1110,8 @@ async function renderPdfPage(num) {
         if (msg) msg.style.display = 'none';
         if (rightSlot) rightSlot.style.display = 'flex';
         if (canvas) canvas.style.display = 'block';
+        syncPdfAnnCanvas();
+        pdfLoadCurrentPageNoteUI();
         if (rightBadge) {
             rightBadge.style.display = showSpread ? 'inline-block' : 'none';
             rightBadge.textContent = `صفحة يمنى • ${State.pdfPage}`;

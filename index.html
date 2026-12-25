@@ -47,7 +47,7 @@
 
     <!-- Fonts & CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link rel="stylesheet" href="assets/css/style.css?v=42">
+    <link rel="stylesheet" href="assets/css/style.css?v=43">
 </head>
 <body>
 
@@ -1211,19 +1211,56 @@
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                         <button type="button" class="chip-btn" id="pdfWakeLockBtn" onclick="pdfToggleWakeLock()" title="منع إطفاء الشاشة أثناء القراءة">💡 منع الإطفاء</button>
-                        <button type="button" class="chip-btn" id="pdfBookmarksToggleBtn" onclick="pdfToggleBookmarksPanel()" title="إدارة العلامات المرجعية للكتاب الحالي">🔖 العلامات (<span id="pdfBmCount">0</span>)</button>
+                        <button type="button" class="chip-btn" id="pdfCurtainBtn" onclick="pdfToggleCurtain()" title="ستارة التسميع بالتمويه: اخفِ أسفل الصفحة للتسميع لنفسك">🙈 ستارة التسميع</button>
+                        <button type="button" class="chip-btn" id="pdfDrawBtn" onclick="pdfToggleDrawMode()" title="قلم التحديد والتلوين فوق الصفحة">🖊️ قلم وتحديد</button>
+                        <button type="button" class="chip-btn" id="pdfBookmarksToggleBtn" onclick="pdfToggleBookmarksPanel()" title="إدارة العلامات والملاحظات للكتاب الحالي">🔖 العلامات (<span id="pdfBmCount">0</span>)</button>
                         <button type="button" class="chip-btn" id="pdfSplitBtn" onclick="pdfToggleSplitView()" title="وضع صفحة وكتاب: قراءة جنب الصوت والتفسير">📑 صفحة وكتاب</button>
                         <button type="button" class="chip-btn" onclick="pdfToggleFullscreen()" title="ملء الشاشة (F)">⛶ ملء الشاشة</button>
                     </div>
                 </div>
 
-                <!-- Multi-Bookmarks Drawer for PDFs -->
+                <!-- Annotation / Pen Floating Toolbar (com.qurany.shemerly inspired) -->
+                <div id="pdfDrawToolbar" class="pdf-draw-toolbar" style="display:none;">
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <span class="dim" style="font-size:0.78rem;">اللون:</span>
+                        <button type="button" class="pdf-color-dot active" data-pcolor="#10b981" style="background:#10b981;" onclick="pdfSetDrawColor('#10b981', this)" title="أخضر"></button>
+                        <button type="button" class="pdf-color-dot" data-pcolor="#38bdf8" style="background:#38bdf8;" onclick="pdfSetDrawColor('#38bdf8', this)" title="أزرق"></button>
+                        <button type="button" class="pdf-color-dot" data-pcolor="#ef4444" style="background:#ef4444;" onclick="pdfSetDrawColor('#ef4444', this)" title="أحمر"></button>
+                        <button type="button" class="pdf-color-dot" data-pcolor="#d4a24c" style="background:#d4a24c;" onclick="pdfSetDrawColor('#d4a24c', this)" title="ذهبي"></button>
+                        <button type="button" class="pdf-color-dot" data-pcolor="#111111" style="background:#111111; border-color:#888;" onclick="pdfSetDrawColor('#111111', this)" title="أسود"></button>
+                        <select id="pdfPenTypeSelect" class="form-input" style="width:auto; padding:4px 8px; font-size:0.78rem;" onchange="pdfSetPenType(this.value)">
+                            <option value="highlighter">🖍️ تظليل شفاف</option>
+                            <option value="pen">🖊️ قلم رفيع</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" class="chip-btn" onclick="pdfUndoStroke()">↶ تراجع</button>
+                        <button type="button" class="chip-btn" onclick="pdfClearPageAnnotation()" style="color:var(--error);">🗑 مسح الصفحة</button>
+                        <button type="button" class="chip-btn" onclick="pdfToggleDrawMode(false)">✕ إنهاء الرسم</button>
+                    </div>
+                </div>
+
+                <!-- Blur Curtain Controls (com.qurany.shemerly inspired) -->
+                <div id="pdfCurtainBar" class="pdf-draw-toolbar" style="display:none;">
+                    <span class="gold-text" style="font-size:0.8rem; font-weight:700;">🙈 ستارة التسميع (اسحب الخط أو حرّك الشريط):</span>
+                    <input type="range" id="pdfCurtainRange" min="8" max="100" value="28" style="flex:1; min-width:140px;" oninput="pdfSetCurtainTop(this.value)">
+                    <button type="button" class="chip-btn" onclick="pdfStepCurtain(7)">+ كشف سطر</button>
+                    <button type="button" class="chip-btn" onclick="pdfSetCurtainTop(15)">↺ إعادة التغطية</button>
+                    <button type="button" class="chip-btn" onclick="pdfToggleCurtain(false)">✕ إغلاق</button>
+                </div>
+
+                <!-- Multi-Bookmarks & Notes Drawer for PDFs -->
                 <div id="pdfBookmarksPanel" class="pdf-bookmarks-panel" style="display:none;">
                     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
-                        <input type="text" id="pdfBookmarkLabelInput" class="form-input" style="flex:1; min-width:170px; padding:7px 10px; font-size:0.84rem;" placeholder="اسم العلامة (مثال: ورد الفجر / موضع الحفظ)..." onkeydown="if(event.key==='Enter') pdfAddBookmark()">
+                        <input type="text" id="pdfBookmarkLabelInput" class="form-input" style="flex:1; min-width:160px; padding:7px 10px; font-size:0.84rem;" placeholder="اسم العلامة (مثال: ورد الفجر)..." onkeydown="if(event.key==='Enter') pdfAddBookmark()">
+                        <input type="text" id="pdfBookmarkNoteInput" class="form-input" style="flex:1.2; min-width:180px; padding:7px 10px; font-size:0.84rem;" placeholder="ملاحظة اختيارية (تجويد / متشابهات)..." onkeydown="if(event.key==='Enter') pdfAddBookmark()">
                         <button type="button" class="btn-gold" style="padding:7px 14px; font-size:0.82rem;" onclick="pdfAddBookmark()">+ حفظ الصفحة الحالية</button>
                     </div>
-                    <div id="pdfBookmarksList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                    <div id="pdfBookmarksList" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+                    <div style="border-top:1px solid var(--border-color); padding-top:8px;">
+                        <label class="dim" style="font-size:0.78rem; display:block; margin-bottom:4px;">📝 ملاحظة سريعة خاصة بالصفحة الحالية (<span id="pdfCurNotePageLbl">ص 1</span>) — تُحفظ تلقائياً:</label>
+                        <textarea id="pdfCurrentPageNote" class="form-input" style="width:100%; min-height:56px; font-size:0.84rem;" placeholder="اكتب فائدة تدبرية أو تنبيه متشابهات لهذه الصفحة..." oninput="pdfSaveCurrentPageNote(this.value)"></textarea>
+                    </div>
                 </div>
 
                 <div id="pdfWorkspace" class="pdf-workspace">
@@ -1232,7 +1269,13 @@
                         <div id="pdfSpreadWrap" class="pdf-spread-wrap">
                             <div id="pdfRightSlot" class="pdf-page-slot" style="display:none;">
                                 <span id="pdfRightBadge" class="pdf-corner-label">صفحة يمنى</span>
-                                <canvas id="pdfCanvas" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                                <div class="pdf-canvas-stage">
+                                    <canvas id="pdfCanvas" style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); display:none;"></canvas>
+                                    <canvas id="pdfAnnCanvas" class="pdf-ann-canvas"></canvas>
+                                    <div id="pdfBlurCurtain" class="pdf-blur-curtain" style="display:none; top:28%;">
+                                        <div class="pdf-curtain-handle" id="pdfCurtainHandle">≡ اسحب للتحكم بالتمويه ≡</div>
+                                    </div>
+                                </div>
                             </div>
                             <div id="pdfSpine" class="pdf-spine" style="display:none;"></div>
                             <div id="pdfLeftSlot" class="pdf-page-slot" style="display:none;">
@@ -2022,18 +2065,18 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
-    <script src="assets/js/cloud-config.js?v=42"></script>
-    <script src="assets/js/data.js?v=42"></script>
-    <script src="assets/js/i18n.js?v=42"></script>
-    <script src="assets/js/cloud-sync.js?v=42"></script>
-    <script src="assets/js/app.js?v=42"></script>
-    <script src="assets/js/prayer-map.js?v=42"></script>
-    <script src="assets/js/quran-reader.js?v=42"></script>
-    <script src="assets/js/pdf-library.js?v=42"></script>
-    <script src="assets/js/azkar-worship.js?v=42"></script>
-    <script src="assets/js/learning-media.js?v=42"></script>
-    <script src="assets/js/profiles-calendar.js?v=42"></script>
-    <script src="assets/js/studio-share.js?v=42"></script>
-    <script src="assets/js/tafsir-compare.js?v=42"></script>
+    <script src="assets/js/cloud-config.js?v=43"></script>
+    <script src="assets/js/data.js?v=43"></script>
+    <script src="assets/js/i18n.js?v=43"></script>
+    <script src="assets/js/cloud-sync.js?v=43"></script>
+    <script src="assets/js/app.js?v=43"></script>
+    <script src="assets/js/prayer-map.js?v=43"></script>
+    <script src="assets/js/quran-reader.js?v=43"></script>
+    <script src="assets/js/pdf-library.js?v=43"></script>
+    <script src="assets/js/azkar-worship.js?v=43"></script>
+    <script src="assets/js/learning-media.js?v=43"></script>
+    <script src="assets/js/profiles-calendar.js?v=43"></script>
+    <script src="assets/js/studio-share.js?v=43"></script>
+    <script src="assets/js/tafsir-compare.js?v=43"></script>
 </body>
 </html>
