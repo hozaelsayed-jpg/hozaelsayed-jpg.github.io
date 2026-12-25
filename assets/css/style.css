@@ -2170,3 +2170,80 @@ select.form-input option {
     padding: 1px 4px;
     border-radius: 5px;
 }
+
+/* ---------- Multi-Language (i18n) LTR Safeguards ---------- */
+body.lang-ltr {
+    direction: ltr;
+    text-align: left;
+}
+body.lang-ltr .quran-text,
+body.lang-ltr .bismillah,
+body.lang-ltr #detailText,
+body.lang-ltr .ayah,
+body.lang-ltr .azkar-text,
+body.lang-ltr .surah-content {
+    direction: rtl;
+    unicode-bidi: isolate;
+}
+body.lang-ltr .dropdown-content {
+    left: auto;
+    right: 0;
+}
+body.lang-ltr #storyContent div[style*="border-right"] {
+    border-right: none !important;
+    border-left: 3px solid var(--gold);
+    padding-right: 0 !important;
+    padding-left: 15px;
+}
+.lang-menu {
+    min-width: 170px;
+}
+
+/* ---------- KSU Ayat Inspired: Hifz Repeat Panel, Inline Translations & Highlight ---------- */
+.hifz-repeat-panel {
+    margin-top: 12px;
+    padding: 14px;
+    border-color: var(--gold-dim);
+}
+.hifz-repeat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+.hifz-repeat-grid label {
+    display: block;
+    font-size: 0.76rem;
+    margin-bottom: 4px;
+}
+.ayah-inline-trans {
+    display: block;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.56em;
+    line-height: 1.65;
+    color: var(--text-secondary, rgba(235, 235, 235, 0.8));
+    background: rgba(212, 162, 76, 0.06);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: 6px 0 12px;
+    text-align: start;
+}
+.ayah-detail-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.q-search-hl {
+    background: rgba(212, 162, 76, 0.42);
+    color: var(--text-primary);
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+#hifzProgressBadgeLive {
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 700;
+}
+

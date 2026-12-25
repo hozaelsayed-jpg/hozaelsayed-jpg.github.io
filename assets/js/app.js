@@ -55,11 +55,28 @@ const State = {
     quizBest: parseInt(localStorage.getItem('anwar_quizBest') || '0', 10),
 
     // Reader state
+    lang: localStorage.getItem('anwar_lang') || 'ar',
     reciter: localStorage.getItem('anwar_reciter') || 'ar.alafasy',
     tafsir: localStorage.getItem('anwar_tafsir') || 'ar.muyassar',
+    translation: localStorage.getItem('anwar_translation') || 'none',
+    showInlineTrans: localStorage.getItem('anwar_showInlineTrans') === 'true',
+    audioTrans: localStorage.getItem('anwar_audioTrans') || 'none',
+    playbackRate: parseFloat(localStorage.getItem('anwar_playbackRate') || '1'),
     edition: localStorage.getItem('anwar_edition') || 'quran-uthmani',
     fontSize: parseFloat(localStorage.getItem('anwar_fontSize') || '1.85'),
     repeatAyah: false,
+    hifzRepeat: {
+        enabled: false,
+        from: 1,
+        to: 7,
+        ayahTimes: 3,
+        rangeTimes: 1,
+        pauseSec: '3',
+        ayahDone: 0,
+        rangeDone: 0,
+        waitingTrans: false,
+        pausedForRepeat: false
+    },
     readerMode: 'surah', // 'surah' | 'juz' | 'page'
     readerParam: 1,
     currentSurah: null,
@@ -216,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initGlobalAudioEvents();
     initAdhanControls();
     renderAll();
+    if (typeof AnwarI18n !== 'undefined') AnwarI18n.init();
     updateDates();
     startPrayerCountdown();
     autoDetectUserLocationOnStartup();
@@ -425,7 +443,8 @@ function handleRouting() {
 }
 
 function goBackFromReader() {
-    stopAudio();
+    if (typeof stopHifzRepeatSession === 'function') stopHifzRepeatSession();
+    else stopAudio();
     window.location.hash = '#quran';
 }
 

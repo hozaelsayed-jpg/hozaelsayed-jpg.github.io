@@ -47,7 +47,7 @@
 
     <!-- Fonts & CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <link rel="stylesheet" href="assets/css/style.css?v=38">
+    <link rel="stylesheet" href="assets/css/style.css?v=39">
 </head>
 <body>
 
@@ -66,6 +66,22 @@
                     <span id="headerProfileAvatar">👤</span> <span id="headerProfileName">حسابي</span>
                 </button>
                 <button type="button" class="btn-ghost icon-btn" onclick="openSearch()" title="الباحث القرآني" aria-label="الباحث القرآني">🔍</button>
+
+                <!-- Language Switcher (6 languages, preserves Arabic Quran text) -->
+                <div class="dropdown" id="langDropdown">
+                    <button type="button" class="btn-ghost more-btn" onclick="toggleDropdown('langDropdown', event)" title="لغة الواجهة / Language" aria-label="لغة الواجهة">
+                        🌐 <span id="langHeaderLabel">AR</span>
+                    </button>
+                    <div class="dropdown-content lang-menu">
+                        <div class="dropdown-title">لغة الواجهة</div>
+                        <button type="button" class="dropdown-item" data-lang-opt="ar" onclick="AnwarI18n.setLang('ar')"><span>🇪🇬</span> العربية</button>
+                        <button type="button" class="dropdown-item" data-lang-opt="en" onclick="AnwarI18n.setLang('en')"><span>🇬🇧</span> English</button>
+                        <button type="button" class="dropdown-item" data-lang-opt="fr" onclick="AnwarI18n.setLang('fr')"><span>🇫🇷</span> Français</button>
+                        <button type="button" class="dropdown-item" data-lang-opt="ur" onclick="AnwarI18n.setLang('ur')"><span>🇵🇰</span> اردو</button>
+                        <button type="button" class="dropdown-item" data-lang-opt="tr" onclick="AnwarI18n.setLang('tr')"><span>🇹🇷</span> Türkçe</button>
+                        <button type="button" class="dropdown-item" data-lang-opt="id" onclick="AnwarI18n.setLang('id')"><span>🇮🇩</span> Indonesia</button>
+                    </div>
+                </div>
 
                 <!-- Color Palette Picker -->
                 <div class="dropdown" id="paletteDropdown">
@@ -94,8 +110,8 @@
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.muyassar')"><span>📖</span> التفسير الميسر</button>
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafsir-al-mukhtasar')"><span>✨</span> المختصر في التفسير</button>
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-saddi')"><span>🌿</span> تفسير السعدي</button>
-                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.qurtubi')"><span>📚</span> تفسير القرطبي</button>
-                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('ar.baghawi')"><span>📜</span> تفسير البغوي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-qurtubi')"><span>📚</span> تفسير القرطبي</button>
+                        <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafsir-al-baghawi')"><span>📜</span> تفسير البغوي</button>
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-tahrir-al-tanwir')"><span>🔎</span> التحرير والتنوير</button>
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openSurahWithTafsir('cdn:al-i-rab-al-muyassar')"><span>⚖️</span> إعراب القرآن الكريم</button>
                         <button type="button" class="dropdown-item" onclick="closeDropdowns(); openMediaTab('audio-tafsir')"><span>🎧</span> التفسير الصوتي (الطبري)</button>
@@ -135,7 +151,7 @@
                             <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('ar.muyassar')"><span>📖</span> التفسير الميسر</button>
                             <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafsir-al-mukhtasar')"><span>✨</span> المختصر في التفسير</button>
                             <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-saddi')"><span>🌿</span> تفسير السعدي</button>
-                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('ar.qurtubi')"><span>📚</span> تفسير القرطبي</button>
+                            <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:ar-tafseer-al-qurtubi')"><span>📚</span> تفسير القرطبي</button>
                             <button type="button" class="dropdown-item dropdown-subitem" onclick="closeDropdowns(); openSurahWithTafsir('cdn:al-i-rab-al-muyassar')"><span>⚖️</span> إعراب القرآن الكريم</button>
                         </div>
                         <button type="button" class="dropdown-item" onclick="toggleSubBranch('hadithDropdownBranch', 'hadithMenuArrow', event)"><span>📜</span> <span style="flex:1;">أحاديث نبوية</span> <small id="hadithMenuArrow">▾</small></button>
@@ -451,8 +467,72 @@
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                         <button type="button" class="chip-btn" id="thematicColorBtn" onclick="toggleThematicColoring()">🎨 التمييز الموضوعي</button>
+                        <button type="button" class="chip-btn" id="readerHifzToggleBtn" onclick="toggleHifzRepeatPanel()">🔁 التحفيظ والتكرار</button>
                         <span class="chip-btn" id="readerTimingBadge" style="display:none; border-color:var(--gold); color:var(--gold);">✨ مزامنة حية مع التلاوة</span>
                     </div>
+                </div>
+            </div>
+
+            <!-- KSU Ayat Inspired: Memorization & Advanced Range Repeat Panel -->
+            <div id="readerHifzPanel" class="panel hifz-repeat-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong class="gold-text" data-i18n="hifz_panel_title">🔁 أداة التحفيظ والتكرار المتقدم (مستلهمة من برنامج آيات)</strong>
+                    <span id="hifzProgressBadgeLive"></span>
+                </div>
+                <div class="hifz-repeat-grid">
+                    <div>
+                        <label class="dim" data-i18n="hifz_from">من آية:</label>
+                        <input type="number" id="hifzFromInput" class="form-input" min="1" value="1" onchange="syncHifzInputs()">
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="hifz_to">إلى آية:</label>
+                        <input type="number" id="hifzToInput" class="form-input" min="1" value="7" onchange="syncHifzInputs()">
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="hifz_ayah_times">تكرار كل آية:</label>
+                        <select id="hifzAyahTimesSelect" class="form-input" onchange="syncHifzInputs()">
+                            <option value="1">1× (مرة واحدة)</option>
+                            <option value="2">2×</option>
+                            <option value="3" selected>3×</option>
+                            <option value="5">5×</option>
+                            <option value="7">7×</option>
+                            <option value="10">10×</option>
+                            <option value="0">∞ (مفتوح)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="hifz_range_times">تكرار المقطع:</label>
+                        <select id="hifzRangeTimesSelect" class="form-input" onchange="syncHifzInputs()">
+                            <option value="1" selected>1×</option>
+                            <option value="2">2×</option>
+                            <option value="3">3×</option>
+                            <option value="5">5×</option>
+                            <option value="10">10×</option>
+                            <option value="0">∞ (مفتوح)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="hifz_pause">فاصل للترديد:</label>
+                        <select id="hifzPauseSelect" class="form-input" onchange="syncHifzInputs()">
+                            <option value="0">بدون فاصل (0ث)</option>
+                            <option value="1">1 ثانية</option>
+                            <option value="2">2 ثانية</option>
+                            <option value="3" selected>3 ثوانٍ</option>
+                            <option value="5">5 ثوانٍ</option>
+                            <option value="8">8 ثوانٍ</option>
+                            <option value="10">10 ثوانٍ</option>
+                            <option value="auto" data-i18n="hifz_pause_auto">تلقائي (بقدر الآية)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="lbl_audio_trans">ترجمة صوتية بعد الآية:</label>
+                        <select id="audioTransSelect" class="form-input" onchange="changeAudioTranslation(this.value)"></select>
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center;">
+                    <button type="button" class="btn-gold" style="padding:8px 14px; font-size:0.84rem;" onclick="startHifzRepeatSession()" data-i18n="hifz_start">▶ بدء التحفيظ بالتكرار</button>
+                    <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:0.84rem;" onclick="stopHifzRepeatSession()" data-i18n="hifz_stop">⏹ إيقاف التكرار</button>
+                    <span class="dim" style="font-size:0.74rem;" data-i18n="hifz_shortcuts">اختصارات الكمبيوتر: Space تشغيل/إيقاف • الأسهم ←/→ للتنقل • R تكرار • B علامة مرجعية</span>
                 </div>
             </div>
 
@@ -470,23 +550,41 @@
                 <h3 class="gold-text" style="margin-bottom: 12px;">⚙️ إعدادات المصحف والصوت والتفسير</h3>
                 <div class="options-grid">
                     <div>
-                        <label class="dim">القارئ:</label>
+                        <label class="dim" data-i18n="lbl_reciter">القارئ (يشمل المعلم وورش):</label>
                         <select id="reciterSelect" class="form-input" onchange="changeReciter(this.value)"></select>
                     </div>
                     <div>
-                        <label class="dim">التفسير / الترجمة:</label>
+                        <label class="dim" data-i18n="lbl_tafsir">التفسير:</label>
                         <select id="tafsirSelect" class="form-input" onchange="changeTafsir(this.value)"></select>
                     </div>
                     <div>
-                        <label class="dim">رسم المصحف:</label>
+                        <label class="dim" data-i18n="lbl_translation">ترجمة المعاني (9 لغات):</label>
+                        <select id="translationSelect" class="form-input" onchange="changeTranslation(this.value)"></select>
+                        <label class="dim" style="display:flex; align-items:center; gap:6px; font-size:0.78rem; margin-top:6px; cursor:pointer;">
+                            <input type="checkbox" id="showInlineTransChk" onchange="toggleInlineTranslation(this.checked)">
+                            <span data-i18n="lbl_show_inline_trans">إظهار الترجمة أسفل كل آية</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="lbl_edition">رسم المصحف:</label>
                         <select id="editionSelect" class="form-input" onchange="changeEdition(this.value)"></select>
                     </div>
                     <div>
-                        <label class="dim">حجم الخط والأدوات:</label>
+                        <label class="dim" data-i18n="lbl_audio_speed">سرعة التلاوة:</label>
+                        <select id="audioSpeedSelect" class="form-input" onchange="changePlaybackSpeed(this.value)">
+                            <option value="0.75">0.75× (بطيء للحفظ)</option>
+                            <option value="1" selected>1× (عادي)</option>
+                            <option value="1.25">1.25×</option>
+                            <option value="1.5">1.5×</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="dim" data-i18n="lbl_font_tools">حجم الخط والأدوات:</label>
                         <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-ghost" onclick="adjustFontSize(-0.15)">أ-</button>
                             <button type="button" class="btn-ghost" onclick="adjustFontSize(0.15)">أ+</button>
                             <button type="button" class="btn-ghost" id="repeatAyahBtn" onclick="toggleRepeatAyah()">🔁 تكرار الآية: إيقاف</button>
+                            <button type="button" class="btn-ghost" id="offlineSurahPackBtn" onclick="downloadCurrentSurahPack()" data-i18n="lbl_offline_pack">📦 حفظ حزمة السورة أوفلاين</button>
                             <a id="downloadSurahBtn" class="btn-ghost" target="_blank" rel="noopener" style="text-decoration:none; display:none;">⬇ تحميل MP3</a>
                             <button type="button" class="btn-ghost" onclick="openPdfSection('tafsir')">📚 كتب التفسير PDF</button>
                             <a href="assets/data/jalalayn.json" download="تفسير_الجلالين.json" class="btn-ghost" style="text-decoration:none;">⬇ تحميل تفسير الجلالين JSON</a>
@@ -1839,17 +1937,18 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
-    <script src="assets/js/cloud-config.js?v=38"></script>
-    <script src="assets/js/data.js?v=38"></script>
-    <script src="assets/js/cloud-sync.js?v=38"></script>
-    <script src="assets/js/app.js?v=38"></script>
-    <script src="assets/js/prayer-map.js?v=38"></script>
-    <script src="assets/js/quran-reader.js?v=38"></script>
-    <script src="assets/js/pdf-library.js?v=38"></script>
-    <script src="assets/js/azkar-worship.js?v=38"></script>
-    <script src="assets/js/learning-media.js?v=38"></script>
-    <script src="assets/js/profiles-calendar.js?v=38"></script>
-    <script src="assets/js/studio-share.js?v=38"></script>
-    <script src="assets/js/tafsir-compare.js?v=38"></script>
+    <script src="assets/js/cloud-config.js?v=39"></script>
+    <script src="assets/js/data.js?v=39"></script>
+    <script src="assets/js/i18n.js?v=39"></script>
+    <script src="assets/js/cloud-sync.js?v=39"></script>
+    <script src="assets/js/app.js?v=39"></script>
+    <script src="assets/js/prayer-map.js?v=39"></script>
+    <script src="assets/js/quran-reader.js?v=39"></script>
+    <script src="assets/js/pdf-library.js?v=39"></script>
+    <script src="assets/js/azkar-worship.js?v=39"></script>
+    <script src="assets/js/learning-media.js?v=39"></script>
+    <script src="assets/js/profiles-calendar.js?v=39"></script>
+    <script src="assets/js/studio-share.js?v=39"></script>
+    <script src="assets/js/tafsir-compare.js?v=39"></script>
 </body>
 </html>

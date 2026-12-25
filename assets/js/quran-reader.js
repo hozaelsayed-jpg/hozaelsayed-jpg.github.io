@@ -1,6 +1,55 @@
 /* Anwar Al-Furqan — Quran Reader, Tajweed, Search, Ayah Cards & Reciters */
 
 /* ---------- Quran Reader Engine (Surah / Juz / Page + Tajweed + Audio + Multi-Tafsir) ---------- */
+let _hifzPauseTimer = null;
+let _lastAyahDurationSec = 4;
+
+function getEveryAyahUrl(folder, surahNum, ayahNum) {
+    const s = String(surahNum || 1).padStart(3, '0');
+    const a = String(ayahNum || 1).padStart(3, '0');
+    return `https://everyayah.com/data/${folder}/${s}${a}.mp3`;
+}
+
+function getReciterMeta(reciterId) {
+    return (ANWAR_DATA.reciters || []).find(r => r.id === reciterId) || null;
+}
+
+function getTranslationMeta(transId) {
+    return (ANWAR_DATA.translations || []).find(t => t.id === transId) || { id: 'none', dir: 'rtl', lang: 'ar' };
+}
+
+function getAudioTransMeta(id) {
+    return (ANWAR_DATA.audioTranslations || []).find(t => t.id === id) || null;
+}
+
+function clearHifzPauseTimer() {
+    if (_hifzPauseTimer) {
+        clearTimeout(_hifzPauseTimer);
+        _hifzPauseTimer = null;
+    }
+    if (State.hifzRepeat) {
+        State.hifzRepeat.pausedForRepeat = false;
+        State.hifzRepeat.waitingTrans = false;
+    }
+}
+
+function updateHifzProgressBadge(customText) {
+    const el = document.getElementById('hifzProgressBadgeLive');
+    if (!el) return;
+    if (customText) {
+        el.textContent = customText;
+        return;
+    }
+    const hr = State.hifzRepeat;
+    if (!hr || !hr.enabled) {
+        el.textContent = '';
+        return;
+    }
+    const aTot = hr.ayahTimes === 0 ? '∞' : hr.ayahTimes;
+    const rTot = hr.rangeTimes === 0 ? '∞' : hr.rangeTimes;
+    el.textContent = `آية ${State.currentAyah} (${hr.ayahDone}/${aTot}) • مقطع (${hr.rangeDone + 1}/${rTot})`;
+}
+
 function setupAudioEvents() {
     State.audio.addEventListener('ended', () => {
         if (!State.isPlaying) return;
@@ -9,16 +58,28 @@ function setupAudioEvents() {
             updatePlayBtnUI();
             return;
         }
-        if (State.repeatAyah) {
-            playAyahAudio(State.currentAyah);
+        const hr = State.hifzRepeat;
+        if (!hr.waitingTrans && isFinite(State.audio.duration) && State.audio.duration > 0.5) {
+            _lastAyahDurationSec = Math.min(25, Math.max(2, State.audio.duration));
+        }
+
+        // Play linked audio translation right after Arabic ayah (KSU Ayat signature feature)
+        const atMeta = getAudioTransMeta(State.audioTrans);
+        const curAyahObj = State.loadedAyahs[State.currentAyah - 1];
+        if (!hr.waitingTrans && atMeta && atMeta.folder && curAyahObj) {
+            hr.waitingTrans = true;
+            updateHifzProgressBadge('🎧 الترجمة الصوتية...');
+            State.audio.src = getEveryAyahUrl(atMeta.folder, curAyahObj.surahNumber, curAyahObj.numberInSurah);
+            State.audio.playbackRate = State.playbackRate || 1;
+            State.audio.play().catch(() => {
+                hr.waitingTrans = false;
+                advanceAfterAyahEnded();
+            });
             return;
         }
-        if (State.currentAyah < State.loadedAyahs.length) {
-            playAyahAudio(State.currentAyah + 1);
-        } else {
-            State.isPlaying = false;
-            updatePlayBtnUI();
-        }
+
+        hr.waitingTrans = false;
+        advanceAfterAyahEnded();
     });
 
     State.audio.addEventListener('timeupdate', () => {
@@ -31,9 +92,78 @@ function setupAudioEvents() {
     });
 
     State.audio.addEventListener('error', () => {
+        if (State.hifzRepeat && State.hifzRepeat.waitingTrans) {
+            State.hifzRepeat.waitingTrans = false;
+            advanceAfterAyahEnded();
+            return;
+        }
         State.isPlaying = false;
         updatePlayBtnUI();
     });
+}
+
+function advanceAfterAyahEnded() {
+    if (!State.isPlaying) return;
+    const hr = State.hifzRepeat;
+
+    const scheduleNext = (targetIdx) => {
+        const rawPause = hr.enabled ? hr.pauseSec : '0';
+        const delayMs = rawPause === 'auto'
+            ? Math.round(_lastAyahDurationSec * 1000)
+            : Math.max(0, Number(rawPause || 0) * 1000);
+        if (delayMs > 0) {
+            hr.pausedForRepeat = true;
+            updateHifzProgressBadge(`⏸ وقت الترديد (${Math.round(delayMs / 1000)}ث)...`);
+            _hifzPauseTimer = setTimeout(() => {
+                _hifzPauseTimer = null;
+                hr.pausedForRepeat = false;
+                if (State.isPlaying) playAyahAudio(targetIdx, true);
+            }, delayMs);
+        } else {
+            playAyahAudio(targetIdx, true);
+        }
+    };
+
+    if (hr && hr.enabled) {
+        const from = Math.max(1, Math.min(State.loadedAyahs.length, hr.from));
+        const to = Math.max(from, Math.min(State.loadedAyahs.length, hr.to));
+        hr.ayahDone += 1;
+        if (hr.ayahTimes === 0 || hr.ayahDone < hr.ayahTimes) {
+            updateHifzProgressBadge();
+            scheduleNext(State.currentAyah);
+            return;
+        }
+        hr.ayahDone = 0;
+        if (State.currentAyah < to) {
+            updateHifzProgressBadge();
+            scheduleNext(State.currentAyah + 1);
+            return;
+        }
+        hr.rangeDone += 1;
+        if (hr.rangeTimes === 0 || hr.rangeDone < hr.rangeTimes) {
+            updateHifzProgressBadge();
+            scheduleNext(from);
+            return;
+        }
+        hr.enabled = false;
+        hr.rangeDone = 0;
+        updateHifzProgressBadge('✅ اكتملت جلسة التحفيظ');
+        State.isPlaying = false;
+        updatePlayBtnUI();
+        if (typeof showToast === 'function') showToast('✅ اكتملت جلسة التكرار والحفظ بفضل الله', 'success');
+        return;
+    }
+
+    if (State.repeatAyah) {
+        playAyahAudio(State.currentAyah, true);
+        return;
+    }
+    if (State.currentAyah < State.loadedAyahs.length) {
+        playAyahAudio(State.currentAyah + 1, true);
+    } else {
+        State.isPlaying = false;
+        updatePlayBtnUI();
+    }
 }
 
 function skipReaderAudio(sec) {
@@ -141,6 +271,22 @@ function populateReaderSelectors() {
             `<option value="${e.id}" ${e.id === State.edition ? 'selected' : ''}>${e.name}</option>`
         ).join('');
     }
+    const trSel = document.getElementById('translationSelect');
+    if (trSel && Array.isArray(ANWAR_DATA.translations)) {
+        trSel.innerHTML = ANWAR_DATA.translations.map(tr =>
+            `<option value="${tr.id}" ${tr.id === State.translation ? 'selected' : ''}>${tr.name}</option>`
+        ).join('');
+    }
+    const atSel = document.getElementById('audioTransSelect');
+    if (atSel && Array.isArray(ANWAR_DATA.audioTranslations)) {
+        atSel.innerHTML = ANWAR_DATA.audioTranslations.map(at =>
+            `<option value="${at.id}" ${at.id === State.audioTrans ? 'selected' : ''}>${at.name}</option>`
+        ).join('');
+    }
+    const inlineChk = document.getElementById('showInlineTransChk');
+    if (inlineChk) inlineChk.checked = Boolean(State.showInlineTrans);
+    const speedSel = document.getElementById('audioSpeedSelect');
+    if (speedSel) speedSel.value = String(State.playbackRate || 1);
 
     // Tajweed legend
     const legItems = document.getElementById('tajweedLegendItems');
@@ -369,15 +515,23 @@ async function loadReaderContent(baseEndpoint, targetAyah = 1) {
             ? safeJsonFetch(`https://api.alquran.cloud/v1/page/${State.readerParam + 1}/${State.tafsir}`)
             : Promise.resolve(null);
 
-        const [textDataNet, tafseerDataNet, audioData, jalMap, muyassarData, preCdnMap, compPageData, compTafData] = await Promise.all([
+        const recMeta = getReciterMeta(State.reciter);
+        const useEveryAyah = Boolean(recMeta && recMeta.everyAyah);
+        const needTrans = State.translation && State.translation !== 'none';
+
+        const [textDataNet, tafseerDataNet, audioData, jalMap, muyassarData, preCdnMap, compPageData, compTafData, transDataNet, compTransData] = await Promise.all([
             offlineSlice ? Promise.resolve(null) : safeJsonFetch(`${baseEndpoint}/${State.edition}`),
             (useLocalJalalayn || useLocalMuyassar || useCdnTafsir) ? Promise.resolve(null) : safeJsonFetch(`${baseEndpoint}/${State.tafsir}`),
-            navigator.onLine === false ? Promise.resolve(null) : safeJsonFetch(`${baseEndpoint}/${State.reciter}`),
+            (navigator.onLine === false || useEveryAyah) ? Promise.resolve(null) : safeJsonFetch(`${baseEndpoint}/${State.reciter}`),
             jalMapPromise,
             muyassarPromise,
             preCdnPromise,
             companionPagePromise,
-            companionTafPromise
+            companionTafPromise,
+            (needTrans && navigator.onLine !== false) ? safeJsonFetch(`${baseEndpoint}/${State.translation}`) : Promise.resolve(null),
+            (needTrans && navigator.onLine !== false && State.readerMode === 'page' && State.readerViewMode === 'spread' && State.readerParam < 604)
+                ? safeJsonFetch(`https://api.alquran.cloud/v1/page/${State.readerParam + 1}/${State.translation}`)
+                : Promise.resolve(null)
         ]);
 
         let ayahs = offlineSlice;
@@ -404,6 +558,10 @@ async function loadReaderContent(baseEndpoint, targetAyah = 1) {
         if (ayahs && ayahs.length) {
             let tafsirs = (tafseerData && tafseerData.code === 200 && tafseerData.data) ? tafseerData.data.ayahs.slice() : [];
             const audios = (audioData && audioData.code === 200 && audioData.data) ? audioData.data.ayahs : [];
+            let translations = (transDataNet && transDataNet.code === 200 && transDataNet.data) ? transDataNet.data.ayahs.slice() : [];
+            if (compTransData && compTransData.code === 200 && compTransData.data && Array.isArray(compTransData.data.ayahs)) {
+                translations = translations.concat(compTransData.data.ayahs);
+            }
 
             if (compTafData && compTafData.code === 200 && compTafData.data && Array.isArray(compTafData.data.ayahs)) {
                 tafsirs = tafsirs.concat(compTafData.data.ayahs);
@@ -430,6 +588,9 @@ async function loadReaderContent(baseEndpoint, targetAyah = 1) {
                 } else if (muyassarData && muyassarData[sNum - 1]) {
                     tafText = muyassarData[sNum - 1][a.numberInSurah - 1] || tafText;
                 }
+                const audioUrl = useEveryAyah
+                    ? getEveryAyahUrl(recMeta.everyAyah, sNum, a.numberInSurah)
+                    : (audios[idx] && audios[idx].audio ? audios[idx].audio : `https://cdn.islamic.network/quran/audio/128/${State.reciter}/${a.number}.mp3`);
                 return {
                     index: idx + 1,
                     numberInSurah: a.numberInSurah,
@@ -439,9 +600,22 @@ async function loadReaderContent(baseEndpoint, targetAyah = 1) {
                     surahName: a.surah ? a.surah.name : (State.currentSurah ? State.currentSurah.name : ''),
                     text: cleanText,
                     tafseer: tafText,
-                    audio: audios[idx] && audios[idx].audio ? audios[idx].audio : `https://cdn.islamic.network/quran/audio/128/${State.reciter}/${a.number}.mp3`
+                    translation: translations[idx] ? translations[idx].text : '',
+                    audio: audioUrl
                 };
             });
+
+            // Sync Hifz range bounds to loaded ayahs
+            const fInp = document.getElementById('hifzFromInput');
+            const tInp = document.getElementById('hifzToInput');
+            if (fInp) fInp.max = String(State.loadedAyahs.length);
+            if (tInp) {
+                tInp.max = String(State.loadedAyahs.length);
+                if (!State.hifzRepeat.enabled) {
+                    State.hifzRepeat.to = Math.min(7, State.loadedAyahs.length);
+                    tInp.value = String(State.hifzRepeat.to);
+                }
+            }
 
             renderReaderLoadedAyahs(targetAyah);
         } else {
@@ -469,10 +643,15 @@ function buildAyahSpanHtml(ayah, idx) {
     const themeAttr = theme ? `style="background:${theme.bg}; border-bottom:2px solid ${theme.color};"` : '';
     const themeCls = theme ? 'thematic-active' : '';
     const themeBadge = theme ? `<small title="${escapeHtml(theme.name)}" style="color:${theme.color}; font-size:0.55em; margin-left:2px;">●</small>` : '';
+    const showTrans = State.readerViewMode === 'list' && State.showInlineTrans && State.translation !== 'none' && ayah.translation;
+    const transMeta = showTrans ? getTranslationMeta(State.translation) : null;
+    const transHtml = showTrans
+        ? `<span class="ayah-inline-trans" dir="${transMeta.dir}" lang="${transMeta.lang}">${escapeHtml(ayah.translation)}</span>`
+        : '';
     return `
         <span class="ayah ${themeCls}" ${themeAttr} id="ayah-node-${ayah.index}" data-id="${ayah.index}" onclick="selectAyahByIndex(${idx})">
             ${themeBadge}${renderedText} <span class="ayah-num" style="color: var(--gold); font-family: serif; font-size: 0.72em; margin: 0 3px;">﴿${ayah.numberInSurah}﴾</span>
-        </span>
+        </span>${transHtml}
     `;
 }
 
@@ -611,8 +790,19 @@ function renderReaderLoadedAyahs(targetAyah = 1) {
                 </div>
             </div>
             <p id="detailText" class="quran-text" style="font-size: 1.35rem; margin-bottom: 12px; color: var(--gold);"></p>
-            <div style="background: rgba(128,128,128,0.08); padding: 16px; border-radius: 14px;">
+            <div class="ayah-detail-tabs" id="ayahDetailTabs">
+                <button type="button" class="chip-btn btn-gold" data-dtab="tafsir" onclick="switchAyahDetailTab('tafsir')">📖 التفسير</button>
+                <button type="button" class="chip-btn" data-dtab="trans" onclick="switchAyahDetailTab('trans')">🌍 الترجمة</button>
+                <button type="button" class="chip-btn" data-dtab="irab" onclick="switchAyahDetailTab('irab')">⚖️ الإعراب</button>
+            </div>
+            <div id="detailTabTafsir" style="background: rgba(128,128,128,0.08); padding: 16px; border-radius: 14px;">
                 <p id="detailTafseer" style="line-height: 1.85; font-size: 1rem; margin:0;"></p>
+            </div>
+            <div id="detailTabTrans" style="display:none; background: rgba(212,162,76,0.08); padding: 16px; border-radius: 14px;">
+                <p id="detailTranslation" style="line-height: 1.85; font-size: 1rem; margin:0;"></p>
+            </div>
+            <div id="detailTabIrab" style="display:none; background: rgba(128,128,128,0.08); padding: 16px; border-radius: 14px;">
+                <p id="detailIrab" style="line-height: 1.85; font-size: 0.96rem; margin:0;"></p>
             </div>
             <div id="ayahCompareBox" style="display:none; margin-top:14px;"></div>
         </div>
@@ -682,6 +872,19 @@ function selectAyahByIndex(idx) {
     document.getElementById('detailNum').textContent = `${ayah.numberInSurah}${ayah.surahName ? ' - ' + ayah.surahName : ''}`;
     document.getElementById('detailText').textContent = State.edition === 'quran-tajweed' ? parseTajweed(ayah.text, true) : ayah.text;
     document.getElementById('detailTafseer').textContent = ayah.tafseer;
+    const transEl = document.getElementById('detailTranslation');
+    if (transEl) {
+        const tm = getTranslationMeta(State.translation);
+        transEl.dir = tm.dir;
+        transEl.lang = tm.lang;
+        transEl.textContent = ayah.translation || 'اختر لغة من قائمة «ترجمة المعاني» داخل إعدادات القراءة (⚙️) لعرض الترجمة هنا.';
+    }
+    const irabEl = document.getElementById('detailIrab');
+    if (irabEl) {
+        irabEl.dataset.key = '';
+        irabEl.textContent = 'اضغط «الإعراب» لجلب إعراب الآية.';
+    }
+    switchAyahDetailTab('tafsir');
     detail.style.display = 'block';
     updatePlayBtnUI();
     if (ayah.page && typeof recordMushafPageVisit === 'function') {
@@ -723,15 +926,21 @@ function highlightAyah(indexNum, shouldScroll = true) {
     updatePlayBtnUI();
 }
 
-function playAyahAudio(indexNum) {
+function playAyahAudio(indexNum, keepHifzCounters = false) {
     const ayah = State.loadedAyahs[indexNum - 1];
     if (!ayah || !ayah.audio) return;
 
+    clearHifzPauseTimer();
+    if (!keepHifzCounters && State.hifzRepeat && State.hifzRepeat.enabled) {
+        State.hifzRepeat.ayahDone = 0;
+    }
     State.audioMode = 'ayah';
     highlightAyah(indexNum, true);
     State.audio.src = ayah.audio;
+    State.audio.playbackRate = State.playbackRate || 1;
     State.isPlaying = true;
     updatePlayBtnUI();
+    updateHifzProgressBadge();
     State.audio.play().catch(() => {
         State.isPlaying = false;
         updatePlayBtnUI();
@@ -739,6 +948,7 @@ function playAyahAudio(indexNum) {
 }
 
 function stopAudio() {
+    clearHifzPauseTimer();
     State.isPlaying = false;
     State.audio.pause();
     updatePlayBtnUI();
@@ -842,6 +1052,211 @@ function adjustFontSize(delta) {
     if (el) el.style.fontSize = `${State.fontSize}rem`;
 }
 
+function reloadCurrentReader() {
+    if (State.readerMode === 'surah') openSurah(State.readerParam, State.currentAyah);
+    else if (State.readerMode === 'juz') openJuz(State.readerParam);
+    else openPage(State.readerParam);
+}
+
+function changeTranslation(transId) {
+    State.translation = transId || 'none';
+    localStorage.setItem('anwar_translation', State.translation);
+    if (State.translation !== 'none' && !State.showInlineTrans) {
+        State.showInlineTrans = true;
+        localStorage.setItem('anwar_showInlineTrans', 'true');
+        const chk = document.getElementById('showInlineTransChk');
+        if (chk) chk.checked = true;
+    }
+    reloadCurrentReader();
+}
+
+function toggleInlineTranslation(val) {
+    State.showInlineTrans = Boolean(val);
+    localStorage.setItem('anwar_showInlineTrans', String(State.showInlineTrans));
+    if (State.loadedAyahs.length) renderReaderLoadedAyahs(State.currentAyah || 1);
+}
+
+function changeAudioTranslation(id) {
+    State.audioTrans = id || 'none';
+    localStorage.setItem('anwar_audioTrans', State.audioTrans);
+}
+
+function changePlaybackSpeed(val) {
+    const rate = Math.max(0.5, Math.min(2, parseFloat(val) || 1));
+    State.playbackRate = rate;
+    localStorage.setItem('anwar_playbackRate', String(rate));
+    if (State.audio) State.audio.playbackRate = rate;
+}
+
+function toggleHifzRepeatPanel() {
+    const panel = document.getElementById('readerHifzPanel');
+    const btn = document.getElementById('readerHifzToggleBtn');
+    if (!panel) return;
+    const opening = panel.style.display === 'none';
+    panel.style.display = opening ? 'block' : 'none';
+    if (btn) btn.classList.toggle('btn-gold', opening || State.hifzRepeat.enabled);
+    if (opening && State.loadedAyahs.length) {
+        const fInp = document.getElementById('hifzFromInput');
+        const tInp = document.getElementById('hifzToInput');
+        if (fInp && !State.hifzRepeat.enabled) fInp.value = String(State.currentAyah || 1);
+        if (tInp && !State.hifzRepeat.enabled) tInp.value = String(Math.min(State.loadedAyahs.length, (State.currentAyah || 1) + 4));
+        syncHifzInputs();
+    }
+}
+
+function syncHifzInputs() {
+    const maxLen = Math.max(1, State.loadedAyahs.length || 286);
+    const fInp = document.getElementById('hifzFromInput');
+    const tInp = document.getElementById('hifzToInput');
+    const aSel = document.getElementById('hifzAyahTimesSelect');
+    const rSel = document.getElementById('hifzRangeTimesSelect');
+    const pSel = document.getElementById('hifzPauseSelect');
+    const from = Math.max(1, Math.min(maxLen, parseInt(fInp?.value || '1', 10) || 1));
+    const to = Math.max(from, Math.min(maxLen, parseInt(tInp?.value || String(from), 10) || from));
+    State.hifzRepeat.from = from;
+    State.hifzRepeat.to = to;
+    State.hifzRepeat.ayahTimes = parseInt(aSel?.value ?? '3', 10);
+    State.hifzRepeat.rangeTimes = parseInt(rSel?.value ?? '1', 10);
+    State.hifzRepeat.pauseSec = pSel?.value || '3';
+}
+
+function startHifzRepeatSession() {
+    if (!State.loadedAyahs.length) return;
+    syncHifzInputs();
+    State.hifzRepeat.enabled = true;
+    State.hifzRepeat.ayahDone = 0;
+    State.hifzRepeat.rangeDone = 0;
+    const btn = document.getElementById('readerHifzToggleBtn');
+    if (btn) btn.classList.add('btn-gold');
+    playAyahAudio(State.hifzRepeat.from, true);
+}
+
+function stopHifzRepeatSession() {
+    State.hifzRepeat.enabled = false;
+    State.hifzRepeat.ayahDone = 0;
+    State.hifzRepeat.rangeDone = 0;
+    stopAudio();
+    updateHifzProgressBadge('');
+    const btn = document.getElementById('readerHifzToggleBtn');
+    const panel = document.getElementById('readerHifzPanel');
+    if (btn) btn.classList.toggle('btn-gold', Boolean(panel && panel.style.display !== 'none'));
+}
+
+async function switchAyahDetailTab(tab) {
+    document.querySelectorAll('#ayahDetailTabs [data-dtab]').forEach(btn => {
+        btn.classList.toggle('btn-gold', btn.getAttribute('data-dtab') === tab);
+    });
+    const tTaf = document.getElementById('detailTabTafsir');
+    const tTr = document.getElementById('detailTabTrans');
+    const tIr = document.getElementById('detailTabIrab');
+    if (tTaf) tTaf.style.display = tab === 'tafsir' ? 'block' : 'none';
+    if (tTr) tTr.style.display = tab === 'trans' ? 'block' : 'none';
+    if (tIr) tIr.style.display = tab === 'irab' ? 'block' : 'none';
+
+    if (tab === 'irab') {
+        const ayah = State.loadedAyahs[State.currentAyah - 1];
+        const irabEl = document.getElementById('detailIrab');
+        if (!ayah || !irabEl) return;
+        const key = `${ayah.surahNumber}:${ayah.numberInSurah}`;
+        if (irabEl.dataset.key === key) return;
+        irabEl.textContent = 'جاري جلب إعراب الآية...';
+        const map = await getCdnTafsirMap('al-i-rab-al-muyassar', [ayah.surahNumber]);
+        irabEl.dataset.key = key;
+        irabEl.textContent = map?.get(key) || 'الإعراب غير متوفر حالياً أوفلاين.';
+    }
+}
+
+async function downloadCurrentSurahPack() {
+    if (!State.loadedAyahs.length || typeof caches === 'undefined') {
+        if (typeof showToast === 'function') showToast('التخزين الأوفلاين غير مدعوم في هذا المتصفح', 'error');
+        return;
+    }
+    const sName = State.currentSurah?.name || 'المقطع الحالي';
+    const count = State.loadedAyahs.length;
+    const estMb = Math.max(1, Math.round(count * 0.14));
+    const ok = typeof showConfirmDialog === 'function'
+        ? await showConfirmDialog(`حفظ حزمة «${sName}» (${count} آية + صوت، تقريباً ${estMb} MB) للاستماع بدون إنترنت؟`)
+        : true;
+    if (!ok) return;
+
+    const btn = document.getElementById('offlineSurahPackBtn');
+    const origTxt = btn ? btn.textContent : '';
+    try {
+        const cache = await caches.open('anwar-surah-packs');
+        let done = 0;
+        for (const a of State.loadedAyahs) {
+            if (a.audio) {
+                try {
+                    const res = await fetch(a.audio, { mode: 'no-cors' });
+                    await cache.put(a.audio, res);
+                } catch { /* skip single failed clip */ }
+            }
+            done++;
+            if (btn && (done % 3 === 0 || done === count)) {
+                btn.textContent = `⏳ جاري الحفظ ${done}/${count}...`;
+            }
+        }
+        if (typeof showToast === 'function') showToast(`✅ تم حفظ ${count} تلاوة من «${sName}» أوفلاين`, 'success');
+    } finally {
+        if (btn) btn.textContent = origTxt;
+    }
+}
+
+function stripArabicDiacriticsForSearch(s) {
+    return String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+}
+
+function highlightSearchMatch(rawText, query) {
+    const safeText = escapeHtml(rawText);
+    const cleanQ = String(query || '').trim();
+    if (!cleanQ) return safeText;
+    const qNoTashkeel = stripArabicDiacriticsForSearch(cleanQ);
+    if (!qNoTashkeel) return safeText;
+    // Direct exact substring highlight (fast & safe for plain or diacritized matches)
+    const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const directRe = new RegExp(`(${escRe(escapeHtml(cleanQ))})`, 'gi');
+    if (directRe.test(safeText)) {
+        return safeText.replace(directRe, '<mark class="q-search-hl">$1</mark>');
+    }
+    // Diacritic-insensitive highlight pattern
+    const marks = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]*';
+    const flexPattern = [...qNoTashkeel].map(ch => {
+        if (/[اأإآ]/.test(ch)) return `[اأإآ]${marks}`;
+        if (/[ةه]/.test(ch)) return `[ةه]${marks}`;
+        if (/[يىئ]/.test(ch)) return `[يىئ]${marks}`;
+        return `${escRe(ch)}${marks}`;
+    }).join('');
+    try {
+        const re = new RegExp(`(${flexPattern})`, 'gi');
+        return safeText.replace(re, '<mark class="q-search-hl">$1</mark>');
+    } catch {
+        return safeText;
+    }
+}
+
+// KSU Ayat PC Keyboard Shortcuts (only on #page-quran-reader, ignored in inputs)
+document.addEventListener('keydown', (ev) => {
+    if (State.activePage !== 'quran-reader') return;
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.code === 'Space') {
+        ev.preventDefault();
+        toggleAudio();
+    } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        if (document.documentElement.dir === 'ltr') nextAyah();
+        else prevAyah();
+    } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        if (document.documentElement.dir === 'ltr') prevAyah();
+        else nextAyah();
+    } else if (ev.key === 'r' || ev.key === 'R') {
+        toggleRepeatAyah();
+    } else if (ev.key === 'b' || ev.key === 'B') {
+        toggleBookmarkCurrent();
+    }
+});
+
 /* ---------- Bookmarks ---------- */
 function toggleBookmarkCurrent() {
     const label = document.getElementById('readerSurahName').textContent;
@@ -917,7 +1332,7 @@ async function runQuranSearch() {
             html += matches.map(m => `
                 <div class="azkar-card" onclick="closeModal('searchModal'); openSurah(${m.surah.number}, ${m.numberInSurah})">
                     <div style="flex:1;">
-                        <p class="quran-text" style="font-size:1.15rem; margin:0 0 6px;">${escapeHtml(m.text)}</p>
+                        <p class="quran-text" style="font-size:1.15rem; margin:0 0 6px;">${highlightSearchMatch(m.text, q)}</p>
                         <span class="dim" style="color:var(--gold);">${escapeHtml(m.surah.name)} • آية ${m.numberInSurah}</span>
                     </div>
                 </div>

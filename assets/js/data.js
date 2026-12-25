@@ -193,7 +193,31 @@ const ANWAR_DATA = {
     { id: 'ar.shaatree', name: 'أبو بكر الشاطري', sub: 'رواية حفص عن عاصم', mp3Server: 'https://server11.mp3quran.net/shatri/' },
     { id: 'ar.hudhaify', name: 'علي بن عبد الرحمن الحذيفي', sub: 'رواية حفص عن عاصم', mp3Server: 'https://server9.mp3quran.net/hthfi/' },
     { id: 'ar.muhammadayyoub', name: 'محمد أيوب', sub: 'رواية حفص عن عاصم', mp3Server: 'https://server8.mp3quran.net/ayyub/' },
-    { id: 'ar.saoodshuraym', name: 'سعود الشريم', sub: 'رواية حفص عن عاصم', mp3Server: 'https://server7.mp3quran.net/shur/' }
+    { id: 'ar.saoodshuraym', name: 'سعود الشريم', sub: 'رواية حفص عن عاصم', mp3Server: 'https://server7.mp3quran.net/shur/' },
+    { id: 'ea:khalefa_al_tunaiji_64kbps', name: 'خليفة الطنيجي (المصحف المعلم)', sub: 'حفص عن عاصم — تعليمي للتحفيظ', everyAyah: 'khalefa_al_tunaiji_64kbps' },
+    { id: 'ea:warsh/warsh_ibrahim_aldosary_128kbps', name: 'إبراهيم الدوسري (رواية ورش)', sub: 'رواية ورش عن نافع (صوتي)', everyAyah: 'warsh/warsh_ibrahim_aldosary_128kbps' },
+    { id: 'ea:warsh/warsh_Abdul_Basit_128kbps', name: 'عبد الباسط عبد الصمد (رواية ورش)', sub: 'رواية ورش عن نافع (صوتي)', everyAyah: 'warsh/warsh_Abdul_Basit_128kbps' }
+  ],
+
+  // ترجمات معاني القرآن الكريم (9 لغات عالمية موثقة — مثل برنامج آيات / Tanzil)
+  translations: [
+    { id: 'none', name: 'بدون ترجمة جانبية', dir: 'rtl', lang: 'ar' },
+    { id: 'en.sahih', name: 'English — Sahih International', dir: 'ltr', lang: 'en' },
+    { id: 'ur.jalandhry', name: 'اردو — فتح محمد جالندھری', dir: 'rtl', lang: 'ur' },
+    { id: 'fr.hamidullah', name: 'Français — Muhammad Hamidullah', dir: 'ltr', lang: 'fr' },
+    { id: 'id.indonesian', name: 'Bahasa Indonesia — Kemenag RI', dir: 'ltr', lang: 'id' },
+    { id: 'tr.diyanet', name: 'Türkçe — Diyanet İşleri', dir: 'ltr', lang: 'tr' },
+    { id: 'ru.kuliev', name: 'Русский — Эльмир Кулиев', dir: 'ltr', lang: 'ru' },
+    { id: 'bn.bengali', name: 'বাংলা — মুহিউদ্দীন খান', dir: 'ltr', lang: 'bn' },
+    { id: 'de.bubenheim', name: 'Deutsch — Bubenheim & Elyas', dir: 'ltr', lang: 'de' },
+    { id: 'es.cortes', name: 'Español — Julio Cortés', dir: 'ltr', lang: 'es' }
+  ],
+
+  // الترجمات الصوتية المسموعة بعد الآية (EveryAyah — مثل برنامج آيات)
+  audioTranslations: [
+    { id: 'none', name: 'بدون ترجمة صوتية', folder: '' },
+    { id: 'en', name: 'English (Ibrahim Walk — Sahih Int.)', folder: 'English/Sahih_Intnl_Ibrahim_Walk_192kbps' },
+    { id: 'ur', name: 'اردو (شمشاد علی خان)', folder: 'translations/urdu_shamshad_ali_khan_46kbps' }
   ],
 
   // إصدارات المصحف
